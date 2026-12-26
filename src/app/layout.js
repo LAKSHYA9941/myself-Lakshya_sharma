@@ -15,56 +15,96 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500'],
 });
 
+const SITE_URL = 'https://myself-lakshya-sharma.vercel.app';
+const SITE_DESCRIPTION =
+  'Portfolio of Lakshya Sharma, an AI Full Stack Engineer in Delhi. He builds reliable AI products: a text-to-SQL agent with 77.5% execution accuracy on a 40-question eval set, a RAG assistant, a cab app backend, and a git-review CLI on npm.';
 
 export const metadata = {
-  metadataBase: new URL('https://myself-lakshya-sharma.vercel.app'),
-  title: 'Lakshya Sharma — Full Stack Developer',
-  description:
-    'Full Stack Developer specializing in React Native, Node.js, AI/RAG systems, and TypeScript. Building products that ship.',
+  metadataBase: new URL(SITE_URL),
+  title: 'Lakshya Sharma | AI Full Stack Engineer',
+  description: SITE_DESCRIPTION,
   keywords: [
     'Lakshya Sharma',
-    'Full Stack Developer',
+    'AI Full Stack Engineer',
+    'AI Engineer Delhi',
+    'LLM products',
+    'LangGraph',
+    'LangChain',
+    'RAG',
+    'Qdrant',
+    'FastAPI',
+    'Text-to-SQL',
+    'PostgreSQL',
     'React Native',
-    'AI Developer',
-    'RAG Systems',
     'Node.js',
     'TypeScript',
-    'Delhi',
+    'Full Stack Developer',
   ],
   authors: [{ name: 'Lakshya Sharma' }],
+  creator: 'Lakshya Sharma',
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'Lakshya Sharma — Full Stack Developer',
-    description:
-      'Full Stack Developer specializing in React Native, Node.js, AI/RAG systems, and TypeScript. Building products that ship.',
-    url: 'https://myself-lakshya-sharma.vercel.app',
+    title: 'Lakshya Sharma | AI Full Stack Engineer',
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
     siteName: 'Lakshya Sharma',
-    images: [
-      {
-        url: '/mine2.jpeg',
-        width: 800,
-        height: 600,
-        alt: 'Lakshya Sharma — Full Stack Developer',
-      },
-    ],
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lakshya Sharma — Full Stack Developer',
+    title: 'Lakshya Sharma | AI Full Stack Engineer',
     description:
-      'Full Stack Developer specializing in React Native, Node.js, AI/RAG systems, and TypeScript.',
-    images: ['/mine2.jpeg'],
+      'AI Full Stack Engineer in Delhi. Reliable LLM products: a text-to-SQL agent, a RAG assistant, a cab app backend and a CLI on npm.',
   },
+};
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Lakshya Sharma',
+  jobTitle: 'AI Full Stack Engineer',
+  url: SITE_URL,
+  email: 'mailto:lakshyasharma.9.0.1.2.3@gmail.com',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Delhi',
+    addressCountry: 'IN',
+  },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Maharaja Surajmal Institute',
+  },
+  sameAs: [
+    'https://github.com/LAKSHYA9941',
+    'https://www.linkedin.com/in/lakshya-sharma-35817926a',
+  ],
+  knowsAbout: [
+    'LangGraph',
+    'LangChain',
+    'RAG',
+    'Qdrant',
+    'FastAPI',
+    'PostgreSQL',
+    'React Native',
+    'Node.js',
+    'TypeScript',
+    'LLM evaluation',
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <SmoothScrollProvider>
-          {children}
-        </SmoothScrollProvider>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        />
       </body>
     </html>
   );

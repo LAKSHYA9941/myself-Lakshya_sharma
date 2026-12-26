@@ -41,6 +41,20 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const ratiosRef = useRef({});
+  const menuButtonRef = useRef(null);
+
+  // Close the mobile menu on Escape and return focus to the toggle button
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   // Track scroll for glass intensity
   useEffect(() => {
@@ -169,9 +183,12 @@ export default function Navbar() {
 
         {/* Mobile Hamburger */}
         <button
+          ref={menuButtonRef}
           onClick={() => setMobileOpen(!mobileOpen)}
           className="relative z-10 flex md:hidden h-10 w-10 items-center justify-center rounded-lg bg-surface border border-glass-border transition-colors"
-          aria-label="Toggle menu"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
         >
           <div className="flex flex-col gap-[5px]">
             <span
@@ -197,6 +214,7 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}

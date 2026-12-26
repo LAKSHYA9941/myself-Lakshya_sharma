@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Lakshya Sharma | Portfolio
 
-## Getting Started
+Personal portfolio of Lakshya Sharma, an AI Full Stack Engineer in Delhi.
 
-First, run the development server:
+## What it shows
+
+- Hero with name, role, availability and links to resume, GitHub, LinkedIn and email
+- Proof strip: 77.5% eval accuracy, 100% valid SQL, 57 API endpoints, 31 screens, 1 npm package
+- Flagship projects in order: Text-to-SQL Agent, Agent Olley, At Facility, git-review
+- Embedded Text-to-SQL live demo, an inline SVG architecture diagram and an eval results table
+- About, stack, GitHub contributions and contact sections
+- A compact row for older projects: PersonaAI, Note-Maker, ThumbnailAI, Tokenizer
+
+## Stack
+
+Next.js 16 (App Router), React 19, Tailwind CSS v4, Framer Motion, GSAP, Lenis and react-icons. The site uses JavaScript, not TypeScript.
+
+All text and project data live in `src/app/pages` and `src/app/components`. Project facts come from `public/Lakshya_Sharma_Resume.pdf`.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run lint
+```
 
-## Learn More
+## Project images
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Screenshots live in `public/projects/`. `text-to-sql-demo.webp` was captured from the live demo. The other flagship projects show a marked placeholder until their screenshots are added.

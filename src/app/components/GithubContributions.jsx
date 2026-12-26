@@ -6,50 +6,12 @@ import { FaGithub, FaFire, FaCalendarCheck, FaCodeBranch, FaExternalLinkAlt } fr
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/**
- * Generate fallback data in case the API is offline or rate-limited
- */
-function generateFallbackContributions() {
-  const contributions = [];
-  const today = new Date();
-  const totalDays = 365;
-
-  for (let i = totalDays; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(today.getDate() - i);
-    const dateStr = d.toISOString().split("T")[0];
-    
-    const dayOfWeek = d.getDay();
-    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-    const rand = Math.random();
-    let count = 0;
-    let level = 0;
-
-    if (!isWeekend && rand > 0.35) {
-      count = Math.floor(Math.random() * 8) + 1;
-    } else if (isWeekend && rand > 0.6) {
-      count = Math.floor(Math.random() * 4) + 1;
-    }
-
-    if (count > 0 && count <= 2) level = 1;
-    else if (count > 2 && count <= 4) level = 2;
-    else if (count > 4 && count <= 7) level = 3;
-    else if (count > 7) level = 4;
-
-    contributions.push({ date: dateStr, count, level });
-  }
-
-  return {
-    total: { lastYear: 293, 2026: 110, 2025: 317 },
-    contributions,
-  };
-}
-
 export default function GithubContributions({ username = "LAKSHYA9941" }) {
   const [data, setData] = useState(null);
   const [selectedYear, setSelectedYear] = useState("last");
   const [availableYears, setAvailableYears] = useState(["last"]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [hoveredDay, setHoveredDay] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
 
@@ -58,6 +20,7 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
 
     async function fetchContributions() {
       setLoading(true);
+      setError(false);
       try {
         const url =
           selectedYear === "last"
@@ -79,12 +42,10 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
           }
           setLoading(false);
         }
-      } catch (err) {
-        console.warn("GitHub API fetch fallback:", err.message);
+      } catch {
         if (isMounted) {
-          const fallback = generateFallbackContributions();
-          setData(fallback);
-          setAvailableYears(["last", "2026", "2025"]);
+          setData(null);
+          setError(true);
           setLoading(false);
         }
       }
@@ -223,6 +184,35 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
     setHoveredDay(null);
   };
 
+  if (error) {
+    return (
+      <motion.div initial={false} className="w-full h-auto mt-6 sm:mt-8">
+        <div className="glass-card w-full p-5 sm:p-6 md:p-8">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-surface border border-glass-border flex items-center justify-center text-highlight">
+              <FaGithub className="text-lg" aria-hidden="true" />
+            </div>
+            <h3 className="font-heading text-base sm:text-lg font-bold text-highlight tracking-tight">
+              GitHub Contributions
+            </h3>
+          </div>
+          <p className="mt-3 text-sm text-muted">
+            Activity unavailable right now. The GitHub contributions API did not answer.
+          </p>
+          <a
+            href={`https://github.com/${username}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:text-highlight"
+          >
+            View @{username} on GitHub
+            <FaExternalLinkAlt className="text-[10px]" aria-hidden="true" />
+          </a>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 15 }}
@@ -243,10 +233,12 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
                 <h3 className="font-heading text-base sm:text-lg font-bold text-highlight tracking-tight">
                   GitHub Contributions
                 </h3>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wide uppercase bg-surface text-primary border border-glass-border">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                  Live
-                </span>
+                {!loading && (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wide uppercase bg-surface text-primary border border-glass-border">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                    Live
+                  </span>
+                )}
               </div>
               <p className="text-xs font-mono text-muted mt-0.5">
                 @{username} on GitHub
@@ -297,6 +289,8 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
             {availableYears.map((yr) => (
               <button
                 key={yr}
+                type="button"
+                aria-pressed={selectedYear === yr}
                 onClick={() => setSelectedYear(yr)}
                 className={`px-2 py-0.5 text-xs font-mono rounded-md transition-all cursor-pointer ${
                   selectedYear === yr
@@ -311,7 +305,12 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
         </div>
 
         {/* 3. Heatmap Grid Container */}
-        <div className="w-full h-auto overflow-x-auto pb-2 pt-0.5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+        <p className="sr-only">
+          {loading
+            ? "Loading GitHub activity."
+            : `${selectedYear === "last" ? "Past 12 months" : selectedYear}: ${totalContributions} contributions, longest streak ${stats.longestStreak} days, ${stats.activeDays} active days.`}
+        </p>
+        <div aria-hidden="true" className="w-full h-auto overflow-x-auto pb-2 pt-0.5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
           {loading ? (
             <div className="flex items-center justify-center h-20 w-full">
               <div className="flex items-center gap-2.5 text-muted font-mono text-xs">
@@ -337,7 +336,7 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
               {/* Matrix with Day Labels and Cell Weeks */}
               <div className="flex gap-1.5 items-start">
                 {/* Day of week abbreviations */}
-                <div className="flex flex-col gap-[3px] text-[9px] font-mono text-muted/70 pr-1 select-none pt-[0.5px]">
+                <div className="flex flex-col gap-[3px] text-[9px] font-mono text-muted pr-1 select-none pt-[0.5px]">
                   <span className="h-[10.5px] leading-[10.5px]"></span>
                   <span className="h-[10.5px] leading-[10.5px]">Mon</span>
                   <span className="h-[10.5px] leading-[10.5px]"></span>
