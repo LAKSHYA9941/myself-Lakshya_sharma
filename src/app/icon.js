@@ -18,13 +18,13 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#0A0A0A",
-          color: "#39FF14",
+          color: "#FFFFFF",
           fontSize: 44,
-          fontWeight: 800,
+          fontWeight: 700,
           letterSpacing: -2,
         }}
       >
-        L.
+        L
       </div>
     ),
     { ...size }

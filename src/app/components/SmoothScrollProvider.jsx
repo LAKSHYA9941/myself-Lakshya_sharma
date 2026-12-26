@@ -1,17 +1,33 @@
 "use client";
 import { useEffect } from "react";
 
+// Solve cubic-bezier(0.16, 1, 0.3, 1) so Lenis uses the same curve as the UI.
+function sample(t, p1, p2) {
+  const u = 1 - t;
+  return 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t;
+}
+
+function journalEase(t) {
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 20; i += 1) {
+    const mid = (low + high) / 2;
+    if (sample(mid, 0.16, 0.3) < t) low = mid;
+    else high = mid;
+  }
+  return sample((low + high) / 2, 1, 1);
+}
+
 export default function SmoothScrollProvider({ children }) {
   useEffect(() => {
     let lenis = null;
     let rafId = null;
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    if (prefersReducedMotion) return () => {};
+    if (prefersReducedMotion) return undefined;
 
     const initLenis = async () => {
       try {
@@ -22,7 +38,7 @@ export default function SmoothScrollProvider({ children }) {
           smoothWheel: true,
           smoothTouch: false,
           gestureOrientation: "vertical",
-          easing: (t) => 1 - Math.pow(2, -10 * t),
+          easing: journalEase,
           autoRaf: false,
         });
 
@@ -34,7 +50,6 @@ export default function SmoothScrollProvider({ children }) {
         };
         rafId = requestAnimationFrame(raf);
 
-        // Pause when tab is hidden
         const onVisibility = () => {
           if (document.hidden) {
             if (rafId) cancelAnimationFrame(rafId);
@@ -43,13 +58,15 @@ export default function SmoothScrollProvider({ children }) {
             rafId = requestAnimationFrame(raf);
           }
         };
-        document.addEventListener("visibilitychange", onVisibility, { passive: true });
+        document.addEventListener("visibilitychange", onVisibility, {
+          passive: true,
+        });
 
         return () => {
           document.removeEventListener("visibilitychange", onVisibility);
         };
-      } catch (e) {
-        console.warn("Lenis init failed:", e);
+      } catch {
+        return undefined;
       }
     };
 
@@ -61,7 +78,10 @@ export default function SmoothScrollProvider({ children }) {
       if (rafId) cancelAnimationFrame(rafId);
       try {
         lenis?.destroy();
-      } catch {}
+      } catch {
+        // The instance may already be gone.
+      }
+      window.lenis = null;
     };
   }, []);
 

@@ -27,54 +27,63 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           background: "#0A0A0A",
-          color: "#F5F5F7",
+          color: "#FFFFFF",
           padding: "72px",
+          border: "1px solid #262626",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 16,
-            fontSize: 26,
+            justifyContent: "space-between",
+            fontSize: 24,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "#A1A1A6",
+            color: "#A3A3A3",
+            borderBottom: "1px solid #262626",
+            paddingBottom: 24,
           }}
         >
+          <span>Portfolio</span>
+          <span>Delhi, India</span>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div
             style={{
-              width: 18,
-              height: 18,
-              borderRadius: 999,
-              background: "#39FF14",
-              display: "flex",
+              fontSize: 104,
+              fontWeight: 700,
+              letterSpacing: -4,
+              lineHeight: 1,
             }}
-          />
-          AI Full Stack Engineer
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 104, fontWeight: 800, letterSpacing: -4, lineHeight: 1 }}>
+          >
             Lakshya Sharma
           </div>
-          <div style={{ fontSize: 32, color: "#A1A1A6" }}>Delhi, India</div>
+          <div style={{ fontSize: 34, color: "#A3A3A3" }}>
+            AI Full Stack Engineer
+          </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            gap: 64,
-            borderTop: "1px solid rgba(255,255,255,0.14)",
-            paddingTop: 32,
-          }}
-        >
+        <div style={{ display: "flex", gap: 64 }}>
           {PROOF.map((item) => (
-            <div key={item.label} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ fontSize: 56, fontWeight: 800, color: "#39FF14", lineHeight: 1.1 }}>
+            <div
+              key={item.label}
+              style={{ display: "flex", flexDirection: "column", gap: 4 }}
+            >
+              <div
+                style={{
+                  fontSize: 56,
+                  fontWeight: 700,
+                  color: "#FFFFFF",
+                  lineHeight: 1.1,
+                }}
+              >
                 {item.value}
               </div>
-              <div style={{ fontSize: 24, color: "#A1A1A6" }}>{item.label}</div>
+              <div style={{ fontSize: 22, color: "#A3A3A3" }}>
+                {item.label}
+              </div>
             </div>
           ))}
         </div>
