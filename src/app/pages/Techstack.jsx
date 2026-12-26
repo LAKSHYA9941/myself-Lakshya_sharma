@@ -1,64 +1,48 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 
-/* ---------- data ---------- */
 const categories = [
   {
-    title: "Languages & Frontend",
+    title: "AI / LLM",
     items: [
-      "JavaScript", "TypeScript", "Python", "HTML", "CSS", "SQL",
-      "React", "Next.js", "React Native", "Tailwind CSS", "Vite", "Redux",
+      "LangGraph", "LangChain", "RAG", "Qdrant", "OpenAI", "Groq", "sqlglot", "LLM evals",
     ],
   },
   {
-    title: "Backend & Tools",
+    title: "Backend",
     items: [
-      "Node.js", "Express", "Fastify", "MongoDB", "PostgreSQL", "Redis",
-      "Firebase", "Drizzle ORM", "REST APIs", "Razorpay", "Git", "Postman",
+      "Python", "FastAPI", "Node.js", "Express", "Fastify", "Prisma",
+      "Drizzle ORM", "REST APIs", "Razorpay", "Docker",
     ],
   },
   {
-    title: "AI Stack",
+    title: "Frontend and Mobile",
     items: [
-      "Retrieval-Augmented Generation", "Generative AI", "AI Agents",
-      "Agentic Workflows", "Model Context Protocol", "LangChain",
-      "LangGraph", "Qdrant", "Mem0", "Neo4j", "OpenRouter",
+      "JavaScript", "TypeScript", "React", "React Native", "Expo", "Tailwind CSS",
     ],
   },
   {
-    title: "DevOps & Cloud",
+    title: "Data and Cloud",
     items: [
-      "Docker", "Railway", "Vercel", "Netlify", "Render",
-      "CI/CD Pipelines", "GitHub Actions", "Turborepo",
-    ],
-  },
-  {
-    title: "Mobile App Development",
-    items: [
-      "React Native", "Expo", "Platform APIs",
-      "OTA Updates", "Navigation & Theming",
+      "PostgreSQL", "MongoDB", "Redis", "SQL", "AWS S3",
+      "GitHub Actions", "Vercel", "Render", "Git",
     ],
   },
 ];
 
-/* ---------- animations ---------- */
 const pillReveal = {
   hidden: { opacity: 0, y: 10 },
   visible: (i) => ({
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.25,
-      delay: i * 0.03,
-      ease: "easeOut",
-    },
+    transition: { duration: 0.25, delay: i * 0.03, ease: "easeOut" },
   }),
 };
 
 const sectionReveal = {
-  hidden: { opacity: 0, scale: 0.96 },
+  hidden: { opacity: 0, scale: 0.97 },
   visible: {
     opacity: 1,
     scale: 1,
@@ -66,8 +50,7 @@ const sectionReveal = {
   },
 };
 
-/* ---------- components ---------- */
-function CategoryBlock({ category, categoryIndex }) {
+function CategoryBlock({ category }) {
   return (
     <motion.div
       variants={sectionReveal}
@@ -75,12 +58,10 @@ function CategoryBlock({ category, categoryIndex }) {
       whileInView="visible"
       viewport={{ once: true, amount: 0.3 }}
     >
-      {/* Category title */}
       <h3 className="mb-5 text-lg font-semibold text-primary">
         {category.title}
       </h3>
 
-      {/* Pills */}
       <div className="flex flex-wrap gap-2.5">
         {category.items.map((item, idx) => (
           <motion.span
@@ -90,7 +71,7 @@ function CategoryBlock({ category, categoryIndex }) {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="tech-pill cursor-pointer select-none"
+            className="tech-pill select-none"
           >
             {item}
           </motion.span>
@@ -100,13 +81,13 @@ function CategoryBlock({ category, categoryIndex }) {
   );
 }
 
-/* ---------- main ---------- */
 export default function Techstack() {
   const stageRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || reduceMotion) return;
 
     const radius = 180;
     const maxScale = 1.35;
@@ -153,18 +134,21 @@ export default function Techstack() {
       stage.removeEventListener("mousemove", handleMouseMove);
       stage.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, []);
+  }, [reduceMotion]);
 
   return (
     <div className="w-full max-w-[1200px] mx-auto px-6" ref={stageRef}>
-      {/* Section Label */}
-      <p className="section-label">// 03 Stack</p>
+      <p className="section-label">{"// 03 Stack"}</p>
+      <h2 className="section-title mb-3">Stack</h2>
+      <p className="mb-8 max-w-[640px] text-base leading-relaxed text-muted md:mb-10">
+        The tools I use in my projects, from the model call to the database and the deploy.
+      </p>
 
       <div className="glass-card p-8 md:p-12">
         <div className="space-y-10">
           {categories.map((cat, idx) => (
             <div key={cat.title}>
-              <CategoryBlock category={cat} categoryIndex={idx} />
+              <CategoryBlock category={cat} />
               {idx < categories.length - 1 && (
                 <hr className="section-divider mt-10 border-t border-glass-border border-l-0 border-r-0 border-b-0" />
               )}
