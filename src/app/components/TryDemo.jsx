@@ -34,6 +34,7 @@ export default function TryDemo({ src }) {
           href={src}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="open"
           className="text-link"
         >
           Open demo <span aria-hidden="true">↗</span>
@@ -59,6 +60,7 @@ export default function TryDemo({ src }) {
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="open"
                 className="text-link mt-3"
               >
                 Open demo in a new tab <span aria-hidden="true">↗</span>
@@ -71,6 +73,7 @@ export default function TryDemo({ src }) {
           src={src}
           title="Text-to-SQL Agent live demo: ask a question about the demo database and see the SQL"
           loading="lazy"
+          data-cursor="dot"
           onLoad={() => setFrameLoaded(true)}
           className={`h-full w-full border-0 grayscale contrast-125 transition-opacity duration-500 ${
             loaded ? "opacity-100" : "opacity-0"
@@ -86,6 +89,7 @@ export default function TryDemo({ src }) {
           href={src}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="open"
           className="text-link"
         >
           Open demo <span aria-hidden="true">↗</span>

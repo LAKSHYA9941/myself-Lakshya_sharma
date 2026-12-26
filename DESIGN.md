@@ -92,9 +92,9 @@ Rules:
 
 ## Details
 
-- Cursor: 8px white dot with `mix-blend-mode: difference`. Fine pointers only. Hidden on touch. The default cursor is hidden only while the dot is active.
+- Cursor: white gelly blob with `mix-blend-mode: difference`, trailing 0.14s and squashing along movement. Grows slightly over links. Shows a larger circle with mono label VIEW over a Work row, OPEN over demo and live links, and DRAG over draggable elements. Shrinks to a small dot over an iframe. Fine pointers only. Hidden on touch and under reduced motion. Native cursor stays on inputs, iframes and selectable text.
 - Fixed grain layer: `body::after`, grayscale SVG noise data URI, `opacity: 0.04`, `pointer-events: none`. It never animates.
-- Scroll progress: 2px hairline at the top, white with `mix-blend-mode: difference`.
+- Scroll progress: 1px hairline at the top, white with `mix-blend-mode: difference`.
 - Header: fixed, white text with `mix-blend-mode: difference`, so it reads on both themes. Mobile menu opens a full-screen black panel. `aria-expanded`, `aria-controls`, Escape closes and returns focus.
 - Selection: white on black in dark sections, black on white in light sections.
 - Skip link: "Skip to content", visible on focus.

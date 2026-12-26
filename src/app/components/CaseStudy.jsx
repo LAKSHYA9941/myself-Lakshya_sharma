@@ -9,12 +9,13 @@ import ArchitectureDiagram from "./ArchitectureDiagram";
 const SECTION_TITLE =
   "font-serif text-[clamp(2rem,4vw,3.25rem)] leading-[0.95] tracking-[-0.02em]";
 
-function DetailLink({ href, children }) {
+function DetailLink({ href, children, cursor }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      data-cursor={cursor}
       className="text-link"
     >
       {children} <span aria-hidden="true">↗</span>
@@ -58,7 +59,7 @@ export default function CaseStudy({ project, next }) {
             </span>
             <span className="ml-auto flex flex-wrap gap-x-6 gap-y-3">
               {project.live && (
-                <DetailLink href={project.live}>
+                <DetailLink href={project.live} cursor="open">
                   {project.liveLabel || "Live demo"}
                 </DetailLink>
               )}

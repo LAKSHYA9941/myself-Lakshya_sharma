@@ -7,7 +7,7 @@ import {
 import SmoothScrollProvider from "./components/SmoothScrollProvider";
 import Navbar from "./components/Navbar";
 import ScrollProgress from "./components/ScrollProgress";
-import CursorDot from "./components/CursorDot";
+import CursorGlow from "./components/CursorGlow";
 import ConsoleLine from "./components/ConsoleLine";
 import { SITE } from "./data/site";
 
@@ -121,7 +121,7 @@ export default function RootLayout({ children }) {
           <ScrollProgress />
           <Navbar />
           {children}
-          <CursorDot />
+          <CursorGlow />
         </SmoothScrollProvider>
         <ConsoleLine />
         <script

@@ -94,6 +94,7 @@ export default function Work() {
           <Link
             key={project.slug}
             href={`/work/${project.slug}`}
+            data-cursor="view"
             onPointerEnter={(event) => onEnter(event, index)}
             className="group block border-b border-rule transition-colors duration-500 last:border-b-0 hover:bg-[#0A0A0A] focus-visible:bg-[#0A0A0A]"
           >
@@ -161,6 +162,7 @@ export default function Work() {
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="open"
                 className="mono-label mt-1 text-fg underline decoration-rule underline-offset-4 transition-colors duration-500 hover:decoration-fg md:col-span-2 md:mt-0 md:text-right"
               >
                 Live <span aria-hidden="true">↗</span>
