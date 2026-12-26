@@ -1,15 +1,59 @@
 const NODES = [
   { x: 14, y: 24, w: 120, h: 76, title: "Question", lines: ["plain English"] },
-  { x: 170, y: 24, w: 136, h: 76, title: "Schema", lines: ["tables, columns, keys"] },
-  { x: 342, y: 24, w: 184, h: 76, title: "LangGraph agent", lines: ["guard → generate", "→ fix → summarize"], accent: true },
-  { x: 562, y: 24, w: 160, h: 76, title: "Validate", lines: ["sqlglot checks", "single SELECT"], accent: true },
-  { x: 758, y: 24, w: 168, h: 76, title: "Run SQL", lines: ["read-only role", "5 second timeout"] },
-  { x: 758, y: 180, w: 168, h: 78, title: "Explain", lines: ["SQL, rows and", "a short answer"] },
-  { x: 14, y: 188, w: 290, h: 66, title: "LLM fallback", lines: ["Gemini → Groq → OpenRouter"] },
+  {
+    x: 170,
+    y: 24,
+    w: 136,
+    h: 76,
+    title: "Schema",
+    lines: ["tables, columns, keys"],
+  },
+  {
+    x: 342,
+    y: 24,
+    w: 184,
+    h: 76,
+    title: "LangGraph agent",
+    lines: ["guard → generate", "→ fix → summarize"],
+    invert: true,
+  },
+  {
+    x: 562,
+    y: 24,
+    w: 160,
+    h: 76,
+    title: "Validate",
+    lines: ["sqlglot checks", "single SELECT"],
+    invert: true,
+  },
+  {
+    x: 758,
+    y: 24,
+    w: 168,
+    h: 76,
+    title: "Run SQL",
+    lines: ["read-only role", "5 second timeout"],
+  },
+  {
+    x: 758,
+    y: 180,
+    w: 168,
+    h: 78,
+    title: "Explain",
+    lines: ["SQL, rows and", "a short answer"],
+  },
+  {
+    x: 14,
+    y: 188,
+    w: 290,
+    h: 66,
+    title: "LLM fallback",
+    lines: ["Gemini → Groq → OpenRouter"],
+  },
 ];
 
 function DiagramNode({ node }) {
-  const { x, y, w, h, title, lines, accent } = node;
+  const { x, y, w, h, title, lines, invert } = node;
   const multi = lines.length > 1;
   const short = h < 70;
   const titleDy = multi ? 25 : short ? 26 : 31;
@@ -22,29 +66,31 @@ function DiagramNode({ node }) {
         y={y}
         width={w}
         height={h}
-        rx={10}
-        fill={accent ? "rgba(57,255,20,0.06)" : "rgba(255,255,255,0.04)"}
-        stroke={accent ? "#39FF14" : "rgba(255,255,255,0.18)"}
-        strokeWidth={accent ? 1.6 : 1.2}
+        rx={2}
+        fill={invert ? "#0A0A0A" : "#FFFFFF"}
+        stroke={invert ? "#0A0A0A" : "#262626"}
+        strokeWidth={invert ? 1.6 : 1.2}
       />
       <text
         x={x + w / 2}
         y={y + titleDy}
         textAnchor="middle"
-        fontSize="14"
-        fontWeight="600"
-        fill="#F5F5F7"
+        className="font-mono"
+        fontSize="13.5"
+        fontWeight="500"
+        fill={invert ? "#FFFFFF" : "#0A0A0A"}
       >
         {title}
       </text>
-      {lines.map((line, i) => (
+      {lines.map((line, index) => (
         <text
           key={line}
           x={x + w / 2}
-          y={y + firstLineDy + i * 14}
+          y={y + firstLineDy + index * 14}
           textAnchor="middle"
-          fontSize="11.5"
-          fill="#A1A1A6"
+          className="font-mono"
+          fontSize="11"
+          fill={invert ? "#A3A3A3" : "#525252"}
         >
           {line}
         </text>
@@ -56,10 +102,10 @@ function DiagramNode({ node }) {
 export default function ArchitectureDiagram() {
   return (
     <div
-      className="mt-4 overflow-x-auto rounded-xl border border-glass-border bg-white/[0.02] p-3 md:p-4"
       tabIndex={0}
       role="region"
       aria-label="Architecture diagram. Scroll sideways on small screens."
+      className="mt-6 overflow-x-auto border border-rule bg-white p-4 md:p-6"
     >
       <div className="min-w-[780px]">
         <svg
@@ -70,16 +116,17 @@ export default function ArchitectureDiagram() {
         >
           <title id="arch-title">Text-to-SQL Agent architecture</title>
           <desc id="arch-desc">
-            A question and the database schema go to the LangGraph agent. The agent
-            writes SQL, then sqlglot validates it. The read-only database role runs
-            the SQL with a 5 second timeout, and the result is explained. On a SQL
-            error the agent fixes the SQL and retries up to 2 times. If a provider
-            fails, the agent falls back across Gemini, Groq and OpenRouter.
+            A question and the database schema go to the LangGraph agent. The
+            agent writes SQL, then sqlglot validates it. The read-only database
+            role runs the SQL with a 5 second timeout, and the result is
+            explained. On a SQL error the agent fixes the SQL and retries up to
+            2 times. If a provider fails, the agent falls back across Gemini,
+            Groq and OpenRouter.
           </desc>
 
           <defs>
             <marker
-              id="arrow-muted"
+              id="arrow-grey"
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -87,10 +134,10 @@ export default function ArchitectureDiagram() {
               markerHeight="7"
               orient="auto-start-reverse"
             >
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#A1A1A6" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#737373" />
             </marker>
             <marker
-              id="arrow-accent"
+              id="arrow-black"
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -98,16 +145,15 @@ export default function ArchitectureDiagram() {
               markerHeight="7"
               orient="auto-start-reverse"
             >
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#39FF14" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#0A0A0A" />
             </marker>
           </defs>
 
-          {/* Main flow: question -> schema -> agent -> validate -> run -> explain */}
           <g
             fill="none"
-            stroke="#A1A1A6"
-            strokeWidth="1.5"
-            markerEnd="url(#arrow-muted)"
+            stroke="#737373"
+            strokeWidth="1.4"
+            markerEnd="url(#arrow-grey)"
           >
             <path d="M 134 62 H 166" />
             <path d="M 306 62 H 338" />
@@ -116,33 +162,32 @@ export default function ArchitectureDiagram() {
             <path d="M 842 100 V 176" />
           </g>
 
-          {/* Retry loop: SQL error -> fix and retry (max 2) -> agent */}
           <path
             d="M 642 100 V 290 H 434 V 104"
             fill="none"
-            stroke="#39FF14"
-            strokeWidth="1.5"
+            stroke="#0A0A0A"
+            strokeWidth="1.4"
             strokeDasharray="5 4"
-            markerEnd="url(#arrow-accent)"
+            markerEnd="url(#arrow-black)"
           />
           <text
             x="538"
             y="318"
             textAnchor="middle"
-            fontSize="12"
-            fill="#A1A1A6"
+            className="font-mono"
+            fontSize="11"
+            fill="#0A0A0A"
           >
             On SQL error: fix and retry (up to 2 times)
           </text>
 
-          {/* 3-provider fallback */}
           <path
             d="M 304 221 H 360 V 104"
             fill="none"
-            stroke="#A1A1A6"
-            strokeWidth="1.5"
+            stroke="#737373"
+            strokeWidth="1.4"
             strokeDasharray="4 4"
-            markerEnd="url(#arrow-muted)"
+            markerEnd="url(#arrow-grey)"
           />
 
           {NODES.map((node) => (

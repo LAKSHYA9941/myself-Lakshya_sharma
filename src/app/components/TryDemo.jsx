@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FiExternalLink } from "react-icons/fi";
 
 export default function TryDemo({ src }) {
   const [loaded, setLoaded] = useState(false);
@@ -12,60 +11,55 @@ export default function TryDemo({ src }) {
   }, []);
 
   return (
-    <section
-      aria-labelledby="try-demo-title"
-      className="mt-10 overflow-hidden rounded-2xl border border-glass-border bg-white/[0.02]"
+    <div
+      data-theme="dark"
+      className="mt-8 border border-[#262626] bg-[#0A0A0A] text-white"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-glass-border px-4 py-3 md:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] px-4 py-3 md:px-6">
         <div>
-          <h4 id="try-demo-title" className="text-sm font-semibold text-highlight">
-            Try it
-          </h4>
-          <p className="text-xs text-muted">
-            Ask the demo database a question. The backend runs on a free Render tier.
+          <p className="mono-label text-[#A3A3A3]">Try it</p>
+          <p className="mt-1 text-[14px] leading-[1.5] text-[#E5E5E5]">
+            Ask the demo database a question. The backend runs on a free Render
+            tier.
           </p>
         </div>
         <a
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline decoration-glass-border underline-offset-4 transition-colors hover:text-accent"
+          className="text-link"
         >
-          Open demo
-          <FiExternalLink size={13} aria-hidden="true" />
+          Open demo <span aria-hidden="true">↗</span>
         </a>
       </div>
 
-      <div className="relative h-[540px] w-full bg-base-bg sm:h-[620px]">
+      <div className="relative h-[540px] w-full bg-[#0A0A0A] sm:h-[620px]">
         {!loaded && (
           <div
             role="status"
             aria-live="polite"
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-6 text-center"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-6 text-center"
           >
-            <span
-              className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-medium text-primary">
-              Waking up the server (free tier).
+            <p className="font-serif text-[clamp(1.5rem,3vw,2.25rem)] leading-none">
+              Waking the server, free tier.
             </p>
-            <p className="max-w-[360px] text-xs leading-relaxed text-muted">
-              The first request can take up to a minute. The demo loads in this
-              panel when the server answers.
+            <p className="max-w-[38ch] text-[14px] leading-[1.6] text-[#A3A3A3]">
+              The first question can take up to a minute. The demo appears in
+              this panel when the server answers.
             </p>
             {slow && (
               <a
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-ghost mt-1"
+                className="text-link mt-3"
               >
-                Open demo in a new tab
+                Open demo in a new tab <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
         )}
+
         <iframe
           src={src}
           title="Text-to-SQL Agent live demo: ask a question about the demo database and see the SQL"
@@ -77,18 +71,19 @@ export default function TryDemo({ src }) {
         />
       </div>
 
-      <p className="border-t border-glass-border px-4 py-3 text-xs leading-relaxed text-muted md:px-6">
-        If the demo does not load, use the Open demo link above or{" "}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#262626] px-4 py-3 md:px-6">
+        <p className="mono-label text-[#A3A3A3]">
+          If the frame does not load, use the link.
+        </p>
         <a
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-primary underline decoration-glass-border underline-offset-4 hover:text-accent"
+          className="text-link"
         >
-          open it in a new tab
+          Open demo <span aria-hidden="true">↗</span>
         </a>
-        .
-      </p>
-    </section>
+      </div>
+    </div>
   );
 }
