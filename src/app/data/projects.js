@@ -57,7 +57,7 @@ export const PROJECTS = [
     tags: ["LangChain", "Qdrant", "OpenAI", "Node.js", "MongoDB", "React", "Docker"],
     status: "Live demo",
     live: "https://chaicode-chatbox-frontend.vercel.app",
-    liveLabel: "Live demo",
+    liveLabel: "Open app",
     repo: null,
     image: null,
     placeholder: {

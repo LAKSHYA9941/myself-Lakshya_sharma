@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 export default function TryDemo({ src }) {
+  const [frameLoaded, setFrameLoaded] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
 
@@ -9,6 +10,12 @@ export default function TryDemo({ src }) {
     const timer = setTimeout(() => setSlow(true), 6000);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!frameLoaded) return undefined;
+    const timer = setTimeout(() => setLoaded(true), 1400);
+    return () => clearTimeout(timer);
+  }, [frameLoaded]);
 
   return (
     <div
@@ -45,7 +52,7 @@ export default function TryDemo({ src }) {
             </p>
             <p className="max-w-[38ch] text-[14px] leading-[1.6] text-[#A3A3A3]">
               The first question can take up to a minute. The demo appears in
-              this panel when the server answers.
+              this panel when it is ready.
             </p>
             {slow && (
               <a
@@ -64,8 +71,8 @@ export default function TryDemo({ src }) {
           src={src}
           title="Text-to-SQL Agent live demo: ask a question about the demo database and see the SQL"
           loading="lazy"
-          onLoad={() => setLoaded(true)}
-          className={`h-full w-full border-0 transition-opacity duration-500 ${
+          onLoad={() => setFrameLoaded(true)}
+          className={`h-full w-full border-0 grayscale contrast-125 transition-opacity duration-500 ${
             loaded ? "opacity-100" : "opacity-0"
           }`}
         />

@@ -236,6 +236,10 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
         )}
       </div>
 
+      <p className="mono-label mt-2 text-tone md:hidden">
+        Scroll sideways for the full year →
+      </p>
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-4">
         <div className="mono-label flex items-center gap-2 text-tone">
           <span>Less</span>

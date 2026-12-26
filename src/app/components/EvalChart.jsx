@@ -34,6 +34,9 @@ export default function EvalChart() {
           40 questions / accuracy by bucket
         </span>
       </div>
+      <p className="mono-label mt-2 text-tone md:hidden">
+        Scroll sideways to see every bucket →
+      </p>
 
       <div
         tabIndex={0}
@@ -149,32 +152,34 @@ export default function EvalChart() {
         </div>
       </div>
 
-      <table className="sr-only">
-        <caption>
-          Execution accuracy by bucket for prompt v1 and prompt v2 on 40
-          questions
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Bucket</th>
-            <th scope="col">Prompt v1</th>
-            <th scope="col">Prompt v2</th>
-          </tr>
-        </thead>
-        <tbody>
-          {EVAL_BUCKETS.map((bucket) => (
-            <tr key={bucket.label}>
-              <th scope="row">{bucket.label}</th>
-              <td>
-                {bucket.v1[0]} of {bucket.v1[1]}
-              </td>
-              <td>
-                {bucket.v2[0]} of {bucket.v2[1]}
-              </td>
+      <div className="sr-only">
+        <table>
+          <caption>
+            Execution accuracy by bucket for prompt v1 and prompt v2 on 40
+            questions
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Bucket</th>
+              <th scope="col">Prompt v1</th>
+              <th scope="col">Prompt v2</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {EVAL_BUCKETS.map((bucket) => (
+              <tr key={bucket.label}>
+                <th scope="row">{bucket.label}</th>
+                <td>
+                  {bucket.v1[0]} of {bucket.v1[1]}
+                </td>
+                <td>
+                  {bucket.v2[0]} of {bucket.v2[1]}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { motion, useReducedMotion } from "framer-motion";
-import { EASE } from "./Reveal";
+import { EASE, useRevealInView } from "./Reveal";
 
 export default function WipeSection({
   id,
@@ -11,7 +11,9 @@ export default function WipeSection({
   children,
 }) {
   const reduce = useReducedMotion();
+  const [ref, inView] = useRevealInView(0.08);
   const previousBackground = prev === "dark" ? "#0A0A0A" : "#FFFFFF";
+  const open = inView || reduce;
 
   return (
     <section
@@ -21,9 +23,11 @@ export default function WipeSection({
       className={`relative ${className}`}
     >
       <motion.div
+        ref={ref}
         initial={reduce ? false : { clipPath: "inset(0% 0% 100% 0%)" }}
-        whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-        viewport={{ once: true, amount: 0.05 }}
+        animate={{
+          clipPath: open ? "inset(0% 0% 0% 0%)" : "inset(0% 0% 100% 0%)",
+        }}
         transition={{ duration: 0.6, ease: EASE }}
         className={`bg-bg text-fg ${innerClassName}`}
       >

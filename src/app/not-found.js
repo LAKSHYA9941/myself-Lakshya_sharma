@@ -20,7 +20,7 @@ export default function NotFound() {
           href="/"
           className="mono-label mt-10 inline-block border-b border-[#A3A3A3] pb-1 text-white transition-colors duration-500 hover:border-white"
         >
-          Return home <span aria-hidden="true">↗</span>
+          Return home <span aria-hidden="true">→</span>
         </Link>
       </div>
     </main>
