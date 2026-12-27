@@ -1,48 +1,30 @@
-"use client";
-
-import "./globals.css";
-import LandingPage from "./pages/LandingPage";
+import LandingSection from "./components/Landingsection";
+import WipeSection from "./components/WipeSection";
+import Work from "./pages/Work";
 import About from "./pages/About";
 import Techstack from "./pages/Techstack";
-import Projects from "./pages/Projects";
 import Contacts from "./pages/Contacts";
-import Navbar from "./components/Navbar";
-import CursorGlow from "./components/CursorGlow";
-import useGSAPFillHover from "./Hooks/useGSAPFillHover";
 
 export default function Page() {
-  useGSAPFillHover();
-
   return (
-    <>
-      <CursorGlow />
-      <main className="relative min-h-screen bg-base-bg">
-        <Navbar />
-        <LandingPage />
+    <main id="main" tabIndex={-1} className="relative bg-[#0A0A0A]">
+      <LandingSection />
 
-        <section
-          id="about"
-          className="py-[var(--spacing-section)]"
-        >
-          <About />
-        </section>
+      <WipeSection id="work" theme="light" prev="dark">
+        <Work />
+      </WipeSection>
 
-        <section
-          id="projects"
-          className="py-[var(--spacing-section)]"
-        >
-          <Projects />
-        </section>
+      <WipeSection id="about" theme="dark" prev="light">
+        <About />
+      </WipeSection>
 
-        <section
-          id="techstack"
-          className="flex items-center py-[var(--spacing-section)]"
-        >
-          <Techstack />
-        </section>
+      <WipeSection id="stack" theme="light" prev="dark">
+        <Techstack />
+      </WipeSection>
 
+      <WipeSection id="contact" theme="dark" prev="light">
         <Contacts />
-      </main>
-    </>
+      </WipeSection>
+    </main>
   );
 }

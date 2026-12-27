@@ -1,326 +1,191 @@
 "use client";
-import { useRef, useCallback, useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
+import { EASE } from "./Reveal";
+import HeroTerminal from "./HeroTerminal";
+import ProofStrip from "./ProofStrip";
+import { SITE } from "../data/site";
 
-const WORDS_LINE_1_BEFORE = ["I"];
-const KEYWORDS = ["create", "break", "fix", "build"];
-const WORDS_LINE_1_AFTER = [];
-const WORDS_LINE_2 = ["products", "that", "ship."];
-
-const fadeIn = {
-  hidden: { opacity: 0, y: 12 },
-  visible: (delay) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, delay, ease: "easeOut" },
-  }),
-};
-
-const imageReveal = {
-  hidden: { opacity: 0, scale: 0.94, y: 24 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
-
-const getRandomOffset = (distance = 50) => {
-  const angle = Math.random() * Math.PI * 2;
-  return {
-    x: Math.cos(angle) * distance,
-    y: Math.sin(angle) * distance,
-    rotation: (Math.random() - 0.5) * 18,
-  };
-};
+const WORDS = ["create", "break", "fix", "build"];
 
 export default function LandingSection() {
-  const sectionRef = useRef(null);
-  const headlineRef = useRef(null);
-  const keywordRef = useRef(null);
+  const reduce = useReducedMotion();
+  const wordRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, -80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+  const [time, setTime] = useState("");
 
   useEffect(() => {
-    let isCancelled = false;
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    const tick = () => setTime(formatter.format(new Date()));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
-    const animateHeadline = async () => {
-      if (!headlineRef.current) return;
+  useEffect(() => {
+    if (reduce) return undefined;
+    const el = wordRef.current;
+    if (!el) return undefined;
 
-      const staticWords = headlineRef.current.querySelectorAll(".hero-word");
-      const keywordEl = keywordRef.current;
-      const allWordEls = [...staticWords, keywordEl].filter(Boolean);
+    let cancelled = false;
+    let timer;
+    let index = 0;
 
-      // Hide elements immediately
-      allWordEls.forEach((el) => {
-        const offset = getRandomOffset(55);
-        gsap.set(el, {
-          x: offset.x,
-          y: offset.y,
-          rotation: offset.rotation,
-          opacity: 0,
-          scale: 0.85,
-        });
+    const cycle = () => {
+      if (cancelled) return;
+      gsap.to(el, {
+        y: "-0.55em",
+        opacity: 0,
+        duration: 0.4,
+        ease: "expo.out",
+        onComplete: () => {
+          if (cancelled) return;
+          index = (index + 1) % WORDS.length;
+          setWordIndex(index);
+          requestAnimationFrame(() => {
+            if (cancelled) return;
+            gsap.fromTo(
+              el,
+              { y: "0.55em", opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.5, ease: "expo.out" }
+            );
+          });
+        },
       });
-
-      // Initial 1 second delay before reveal starts
-      await new Promise((r) => setTimeout(r, 1000));
-      if (isCancelled) return;
-
-      // 1. Initial word reveal from random directions
-      await gsap.to(allWordEls, {
-        x: 0,
-        y: 0,
-        rotation: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "back.out(1.3)",
-      });
-
-      // Pause before keyword sequence
-      await new Promise((r) => setTimeout(r, 650));
-
-      // 2. Word rotation: create -> break -> fix -> build
-      for (let i = 0; i < KEYWORDS.length - 1; i++) {
-        if (isCancelled || !keywordRef.current) break;
-
-        // Outgoing keyword word fades out towards a random direction
-        const exitOffset = getRandomOffset(40);
-        await gsap.to(keywordRef.current, {
-          x: exitOffset.x,
-          y: exitOffset.y,
-          rotation: exitOffset.rotation,
-          opacity: 0,
-          scale: 0.8,
-          duration: 0.3,
-          ease: "power2.in",
-        });
-
-        if (isCancelled) break;
-
-        // Update state to next word
-        setWordIndex(i + 1);
-
-        // Brief delay for React DOM render
-        await new Promise((r) => setTimeout(r, 45));
-
-        if (!keywordRef.current) break;
-
-        // Incoming keyword word fades in from a new random direction
-        const enterOffset = getRandomOffset(50);
-        gsap.set(keywordRef.current, {
-          x: enterOffset.x,
-          y: enterOffset.y,
-          rotation: enterOffset.rotation,
-          opacity: 0,
-          scale: 0.85,
-        });
-
-        await gsap.to(keywordRef.current, {
-          x: 0,
-          y: 0,
-          rotation: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.45,
-          ease: "back.out(1.4)",
-        });
-
-        // Short hold on current word
-        await new Promise((r) => setTimeout(r, 800));
-      }
+      timer = setTimeout(cycle, 2600);
     };
 
-    animateHeadline();
+    timer = setTimeout(cycle, 2600);
 
     return () => {
-      isCancelled = true;
+      cancelled = true;
+      clearTimeout(timer);
+      gsap.killTweensOf(el);
     };
-  }, []);
-
-  const handleDownload = useCallback(async () => {
-    const filePath = "/Lakshya_Sharma_Resume.pdf";
-    try {
-      const res = await fetch(filePath, { method: "HEAD" });
-      if (!res.ok) throw new Error("Missing file");
-      const a = document.createElement("a");
-      a.href = filePath;
-      a.download = "Lakshya_Sharma_Resume.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch {
-      alert("Resume file not found. Please try again later.");
-    }
-  }, []);
-
-  const scrollToProjects = useCallback((e) => {
-    e.preventDefault();
-    const target = document.getElementById("projects");
-    if (!target) return;
-    if (window.lenis?.scrollTo) {
-      window.lenis.scrollTo(target, { offset: -64 });
-    } else {
-      const y = target.getBoundingClientRect().top + window.scrollY - 64;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  }, []);
-
-  const subDelay = 1.1;
+  }, [reduce]);
 
   return (
     <section
-      ref={sectionRef}
-      className="relative flex min-h-screen items-center overflow-hidden pt-[var(--spacing-nav)]"
+      data-theme="dark"
+      aria-labelledby="hero-title"
+      className="bg-[#0A0A0A] text-white"
     >
-      {/* Grid overlay */}
-      <div className="grid-overlay" />
-
-      <motion.div
-        className="relative z-10 mx-auto w-full max-w-[1200px] px-6"
-        style={{ y: heroY, opacity: heroOpacity }}
-      >
-        {/* Two-column layout */}
-        <div className="flex flex-col-reverse gap-12 lg:flex-row lg:items-center lg:gap-16">
-
-          {/* ── LEFT: Text content ── */}
-          <div className="flex-1 min-w-0">
-            {/* Heading */}
-            <div className="mb-8 border-l-2 border-accent pl-6">
-              <h1
-                ref={headlineRef}
-                className="font-extrabold text-[clamp(40px,6vw,84px)] leading-[1.1] tracking-tight text-highlight"
-              >
-                <span className="flex flex-wrap items-center gap-x-[0.35em]">
-                  {WORDS_LINE_1_BEFORE.map((word) => (
-                    <span
-                      key={word}
-                      className="hero-word inline-block transform-gpu"
-                    >
-                      {word}
-                    </span>
-                  ))}
-
-                  {/* Fixed-width slot so "full-stack" never shifts position */}
-                  <span className="relative inline-flex items-center justify-center text-accent font-extrabold min-w-[3.6em] sm:min-w-[3.8em] text-center">
-                    <span
-                      ref={keywordRef}
-                      className="keyword-word inline-block transform-gpu text-accent"
-                    >
-                      {KEYWORDS[wordIndex]}
-                    </span>
-                  </span>
-
-                  {WORDS_LINE_1_AFTER.map((word) => (
-                    <span
-                      key={word}
-                      className="hero-word inline-block transform-gpu"
-                    >
-                      {word}
-                    </span>
-                  ))}
-                </span>
-
-                <span className="flex flex-wrap items-center gap-x-[0.35em]">
-                  {WORDS_LINE_2.map((word) => (
-                    <span
-                      key={word}
-                      className="hero-word inline-block transform-gpu"
-                    >
-                      {word}
-                    </span>
-                  ))}
-                </span>
-              </h1>
-            </div>
-
-            {/* Subheading */}
-            <motion.p
-              custom={subDelay}
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-2 text-sm md:text-base font-mono tracking-[0.02em] text-muted"
+      <div className="wrap pb-[clamp(3rem,6vw,5rem)] pt-[calc(3.5rem+clamp(2.5rem,6vw,5rem))]">
+        <h1
+          id="hero-title"
+          className="font-serif text-[clamp(4rem,14vw,13rem)] leading-[0.9] tracking-[-0.03em]"
+        >
+          <span className="block overflow-hidden pb-[0.04em]">
+            <motion.span
+              className="block"
+              initial={reduce ? false : { y: "110%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 0.7, ease: EASE }}
             >
-              React Native &middot; Node.js &middot; AI/RAG &middot; TypeScript &middot; PostgreSQL
-            </motion.p>
-
-            <motion.p
-              custom={subDelay + 0.1}
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-10 text-sm md:text-base text-muted"
+              Lakshya
+            </motion.span>
+          </span>
+          <span className="block overflow-hidden pb-[0.06em] md:pl-[12%]">
+            <motion.span
+              className="block italic"
+              initial={reduce ? false : { y: "110%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 0.7, delay: reduce ? 0 : 0.08, ease: EASE }}
             >
-              Currently:{" "}
-              <span className="text-primary">At Facility</span>{" "}
-              — outstation cab booking app, MVP live
-            </motion.p>
+              Sharma
+            </motion.span>
+          </span>
+        </h1>
 
-            {/* CTAs */}
-            <motion.div
-              custom={subDelay + 0.2}
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="flex flex-wrap gap-4"
-            >
-              <a href="/#projects" onClick={scrollToProjects}>
-                <button className="btn-primary" id="hero-view-projects">
-                  View Projects
-                </button>
-              </a>
-              <button
-                className="btn-ghost"
-                onClick={handleDownload}
-                id="hero-download-resume"
-              >
-                Download Resume
-              </button>
-            </motion.div>
+        <motion.p
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: reduce ? 0 : 0.2, ease: EASE }}
+          className="mono-label mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-white"
+        >
+          <span>AI Full Stack Engineer</span>
+          <span aria-hidden="true" className="text-[#737373]">
+            /
+          </span>
+          <span>Delhi, IN</span>
+          <span aria-hidden="true" className="text-[#737373]">
+            /
+          </span>
+          <span className="num" suppressHydrationWarning>
+            {time || "--:--:--"} IST
+          </span>
+        </motion.p>
+
+        <div className="mt-10 grid-12 gap-y-10 md:mt-14">
+          <div className="order-2 col-span-12 lg:order-1 lg:col-span-7">
+            <HeroTerminal />
           </div>
 
-          {/* ── RIGHT: Photo ── */}
-          <motion.div
-            variants={imageReveal}
-            initial="hidden"
-            animate="visible"
-            className="relative mx-auto lg:mx-0 shrink-0"
-          >
-            {/* Neon glow behind the card */}
-            <div
-              className="absolute -inset-2 rounded-3xl blur-2xl opacity-20 pointer-events-none"
-              style={{ background: "var(--color-accent)" }}
-            />
+          <div className="order-1 col-span-12 lg:order-2 lg:col-span-5 lg:pl-6">
+            <p className="max-w-[44ch] text-[17px] leading-[1.6] text-[#E5E5E5] md:text-[18px]">
+              I build LLM products that stay reliable: agents with guardrails,
+              prompts with evals, and apps with real backends.
+            </p>
 
-            {/* Glass card frame */}
-            <div className="relative w-64 h-80 sm:w-72 sm:h-[22rem] lg:w-80 lg:h-96 rounded-2xl overflow-hidden border-2 border-accent/30 bg-surface backdrop-blur-sm shadow-[4px_4px_0px_var(--color-accent)]">
-              <Image
-                src="/myphoto.jpeg"
-                alt="Lakshya Sharma"
-                fill
-                sizes="(min-width: 1024px) 320px, (min-width: 640px) 288px, 256px"
-                className="object-cover"
-                style={{ objectPosition: "50% 50%" }}
-                priority
-              />
-            </div>
-          </motion.div>
+            <p className="mono-label mt-6 text-[#A3A3A3]">{SITE.availability}</p>
 
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+              <li>
+                <a href={SITE.resume} download className="text-link">
+                  Resume <span aria-hidden="true">↓</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SITE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
+                  GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SITE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
+                  LinkedIn <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${SITE.email}`} className="text-link">
+                  Email <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-      </motion.div>
+
+        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-4 border-t border-[#262626] pt-5">
+          <p className="font-serif text-[clamp(1.25rem,2vw,1.75rem)] italic leading-none">
+            I{" "}
+            <span className="inline-block min-w-[3.4em] text-center">
+              <span ref={wordRef} className="inline-block">
+                {reduce ? "build" : WORDS[wordIndex]}
+              </span>
+            </span>{" "}
+            products that ship.
+          </p>
+          <p className="mono-label text-[#A3A3A3]">Portfolio / 2026</p>
+        </div>
+      </div>
+
+      <ProofStrip />
     </section>
   );
 }

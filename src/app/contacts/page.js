@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function ContactsPage() {
+export default function RedirectPage() {
   redirect("/#contact");
 }

@@ -1,151 +1,85 @@
-"use client";
-import { motion } from "framer-motion";
-import { Mail, Phone, MapPin } from "lucide-react";
-import { FiGithub, FiLinkedin } from "react-icons/fi";
-
-const contactInfo = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: "lakshyasharma.9.0.1.2@gmail.com",
-    href: "mailto:lakshyasharma.9.0.1.2@gmail.com",
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: "+91 88267 73747",
-    href: "tel:+918826773747",
-  },
-  {
-    icon: MapPin,
-    label: "Location",
-    value: "Delhi, India",
-    href: null,
-  },
-];
-
-const socials = [
-  {
-    icon: FiGithub,
-    label: "GitHub",
-    href: "https://github.com/LAKSHYA9941",
-  },
-  {
-    icon: FiLinkedin,
-    label: "LinkedIn",
-    href: "https://linkedin.com/in/lakshya-sharma-35817926a",
-  },
-  {
-    icon: Mail,
-    label: "Email",
-    href: "mailto:lakshyasharma.9.0.1.2@gmail.com",
-  },
-];
-
-const cardReveal = {
-  hidden: { opacity: 0, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
+import { Reveal } from "../components/Reveal";
+import { SITE } from "../data/site";
 
 export default function Contacts() {
   return (
-    <footer
-      id="contact"
-      className="w-full max-w-[1200px] mx-auto px-6 pb-12 pt-[var(--spacing-section)]"
-    >
-      {/* Section Label */}
-      <p className="section-label">// 04 Contact</p>
+    <footer className="wrap section-pad">
+      <p className="mono-label text-tone">(04) Contact</p>
 
-      {/* Availability */}
-      <motion.p
-        variants={cardReveal}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="mb-10 text-base md:text-lg text-primary max-w-[600px] leading-relaxed"
+      <h2
+        id="contact-title"
+        className="mt-4 font-serif text-[clamp(3.5rem,12vw,10rem)] leading-[0.9] tracking-[-0.03em]"
       >
-        Open to full-stack, React Native, and AI developer roles — remote or
-        Delhi NCR.
-        <br />
-        <span className="text-muted">
-          Response within 24 hours.
-        </span>
-      </motion.p>
+        <a href={`mailto:${SITE.email}`} className="contact-giant">
+          Let&apos;s talk.
+          <span className="sr-only"> Email {SITE.email}</span>
+        </a>
+      </h2>
 
-      {/* Contact Cards */}
-      <motion.div
-        variants={cardReveal}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10"
-      >
-        {contactInfo.map((item) => {
-          const Icon = item.icon;
-          const inner = (
-            <div className="contact-fill-target glass-card flex items-center gap-4 p-5 transition-all duration-200 cursor-default">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 bg-surface-hover text-primary">
-                <Icon size={18} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs uppercase tracking-wider mb-0.5 text-muted font-mono">
-                  {item.label}
-                </p>
-                <p className="text-sm font-medium truncate text-primary">
-                  {item.value}
-                </p>
-              </div>
-            </div>
-          );
+      <Reveal className="mt-8 grid-12 gap-y-8">
+        <div className="col-span-12 md:col-span-7">
+          <p className="max-w-[46ch] text-[17px] leading-[1.6] text-fg md:text-[18px]">
+            {SITE.availability}
+          </p>
+          <p className="mono-label mt-4 text-tone">
+            Email: {SITE.email}
+          </p>
+        </div>
 
-          return item.href ? (
-            <a
-              key={item.label}
-              href={item.href}
-              className="block hover:opacity-90 transition-opacity"
-            >
-              {inner}
-            </a>
-          ) : (
-            <div key={item.label}>{inner}</div>
-          );
-        })}
-      </motion.div>
+        <div className="col-span-12 md:col-span-5">
+          <ul className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end">
+            <li>
+              <a
+                href={SITE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link"
+              >
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link"
+              >
+                LinkedIn <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href={SITE.resume} download className="text-link">
+                Resume <span aria-hidden="true">↓</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </Reveal>
 
-      {/* Social Links */}
-      <motion.div
-        variants={cardReveal}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="flex items-center gap-3 mb-12"
-      >
-        {socials.map((s) => {
-          const Icon = s.icon;
-          return (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              className="social-fill-target flex h-10 w-10 items-center justify-center rounded-lg transition-all duration-200 hover:opacity-80 bg-surface border border-glass-border text-primary"
-            >
-              <Icon size={18} />
-            </a>
-          );
-        })}
-      </motion.div>
+      <div className="mt-16 grid-12 gap-y-8 border-t border-rule pt-6 md:mt-24">
+        <div className="col-span-12 md:col-span-7">
+          <p className="mono-label text-tone">Colophon</p>
+          <p className="mt-3 max-w-[58ch] text-[15px] leading-[1.6] text-tone">
+            Set in Instrument Serif, Inter Tight and JetBrains Mono. Built with
+            Next.js, Tailwind CSS, GSAP, Framer Motion and Lenis. Hand-built, no
+            template. Last updated {SITE.lastUpdated}.
+          </p>
+        </div>
 
-      {/* Footer Line */}
-      <hr className="section-divider mb-6 border-t border-glass-border border-l-0 border-r-0 border-b-0" />
-      <p className="text-xs text-muted font-mono">
-        {new Date().getFullYear()} Lakshya Sharma
-      </p>
+        <div className="col-span-12 flex flex-col gap-2 md:col-span-5 md:items-end">
+          <a
+            href={`mailto:${SITE.email}`}
+            className="mono-label text-tone transition-colors duration-500 hover:text-fg"
+          >
+            {SITE.email}
+          </a>
+          <p className="mono-label num text-tone">{SITE.phone}</p>
+          <p className="mono-label text-tone">
+            {SITE.location} / 2026 {SITE.name}
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }

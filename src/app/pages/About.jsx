@@ -1,57 +1,63 @@
-"use client";
-import { motion } from "framer-motion";
+import Image from "next/image";
 import GithubContributions from "../components/GithubContributions";
+import { Reveal } from "../components/Reveal";
 
 const paragraphs = [
-  "I'm a Full Stack Developer based in Delhi who builds things end-to-end — from database schema to polished mobile UI.",
-  "Right now I'm shipping At Facility, an outstation cab-booking app for India built on React Native, Fastify, PostgreSQL, Redis, and Razorpay. Job-board-style driver dispatch, upfront payments, live routing. MVP done.",
-  "I care about clean architecture, real performance, and products that actually solve problems — not just look good in a Figma file.",
+  "I am Lakshya Sharma, an AI Full Stack Engineer based in Delhi.",
+  "I finished my BCA at Maharaja Surajmal Institute in 2024 and I build AI products on my own, from the database to the UI.",
+  "I care about evals and guardrails, because an AI product is only useful when it is reliable.",
+  "I measure what I build, show the numbers, and ship it.",
 ];
-
-const education = "BCA from Maharaja Surajmal Institute \u00B7 8.1 CGPA \u00B7 2024";
-
-const cardReveal = {
-  hidden: { opacity: 0, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
 
 export default function About() {
   return (
-    <div className="w-full max-w-[1200px] mx-auto px-6">
-      {/* Section Label */}
-      <p className="section-label">// 01 About</p>
+    <div className="wrap section-pad">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
+        <h2
+          id="about-title"
+          className="font-serif text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em] text-fg"
+        >
+          <span className="mono-label mr-4 align-middle text-tone">(02)</span>
+          About
+        </h2>
+        <p className="mono-label text-tone">Delhi, IN / BCA 2024</p>
+      </div>
 
-      {/* Main About Card */}
-      <motion.div
-        variants={cardReveal}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        className="project-fill-target glass-card p-8 md:p-12 lg:p-16"
-      >
-        <div className="space-y-6 max-w-[760px] mx-auto text-center">
-          {paragraphs.map((text, i) => (
-            <p
-              key={i}
-              className="text-base md:text-lg text-primary leading-relaxed text-center"
-            >
-              {text}
-            </p>
+      <div className="mt-12 grid-12 gap-y-10 md:mt-16">
+        <Reveal className="col-span-12 md:col-span-5 lg:col-span-4">
+          <div className="relative aspect-[4/5] w-full max-w-[360px] overflow-hidden border border-rule bg-[#141414]">
+            <Image
+              src="/myphoto.jpeg"
+              alt="Portrait of Lakshya Sharma, AI Full Stack Engineer"
+              fill
+              sizes="(min-width: 768px) 360px, 90vw"
+              className="object-cover grayscale contrast-125"
+            />
+          </div>
+          <p className="mono-label mt-4 text-tone">
+            Lakshya Sharma / Delhi, IN
+          </p>
+        </Reveal>
+
+        <div className="col-span-12 md:col-span-7 lg:col-span-7 lg:col-start-6">
+          {paragraphs.map((text, index) => (
+            <Reveal key={text} delay={index * 0.04}>
+              <p className="max-w-[62ch] text-[17px] leading-[1.6] text-fg md:text-[18px] [&:not(:first-child)]:mt-5">
+                {text}
+              </p>
+            </Reveal>
           ))}
 
-          <p className="text-sm font-mono text-muted pt-6 mt-6 border-t border-glass-border text-center">
-            {education}
-          </p>
+          <div className="mt-8 border-t border-rule pt-4">
+            <p className="mono-label text-tone">Education</p>
+            <p className="mt-2 max-w-[52ch] font-serif text-[clamp(1.4rem,2.2vw,2rem)] leading-[1.2]">
+              BCA, Maharaja Surajmal Institute, 2024, CGPA 8.1
+            </p>
+          </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* GitHub Contributions Heatmap */}
       <GithubContributions username="LAKSHYA9941" />
     </div>
   );
 }
-

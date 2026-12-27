@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Lakshya Sharma | Portfolio
 
-## Getting Started
+Personal portfolio of Lakshya Sharma, an AI Full Stack Engineer in Delhi. The site is built as a black-and-white printed technical journal: serif display type, mono labels, hairline rules and a static grain.
 
-First, run the development server:
+## Pages
+
+- `/` hero with a live IST clock, an illustrative terminal loop, the proof strip (77.5% eval accuracy, 100% valid SQL, 57 API endpoints, 31 screens), the work index, about, stack and contact.
+- `/work/text-to-sql` full case study: lazy demo iframe, eval chart, decisions and a monoline architecture diagram.
+- `/work/agent-olley`, `/work/at-facility`, `/work/git-review` case studies from the same template.
+- `/about`, `/projects`, `/contacts`, `/techstack` and `/skills` redirect to the home sections.
+- A monochrome 404 page.
+
+## Stack
+
+Next.js 16 (App Router), React 19, Tailwind CSS v4, Framer Motion, GSAP and Lenis. JavaScript, not TypeScript. `DESIGN.md` holds the tokens, type scale, spacing and motion rules.
+
+## Content
+
+- `src/app/data/site.js` holds name, role, email, links and availability.
+- `src/app/data/projects.js` holds project facts, case-study copy and the eval bucket counts.
+- `src/app/components/`, `src/app/pages/` and `src/app/work/` hold the UI.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run lint
+```
 
-## Learn More
+## Project images
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`public/projects/text-to-sql-demo.webp` is the demo screenshot used for the Text-to-SQL Agent. Agent Olley, At Facility and git-review show a marked "Screenshot needed" placeholder until their images are added.

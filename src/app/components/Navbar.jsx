@@ -1,221 +1,171 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE } from "./Reveal";
+import { SITE } from "../data/site";
 
-const links = [
-  { path: "about", label: "About" },
-  { path: "projects", label: "Projects" },
-  { path: "techstack", label: "Stack" },
-  { path: "contact", label: "Contact" },
+const LINKS = [
+  { path: "work", index: "01", label: "Work" },
+  { path: "about", index: "02", label: "About" },
+  { path: "stack", index: "03", label: "Stack" },
+  { path: "contact", index: "04", label: "Contact" },
 ];
 
-function RollingText({ text, active }) {
-  return (
-    <span className="relative inline-flex overflow-hidden">
-      {text.split("").map((ch, i) => (
-        <span key={i} className="relative inline-block overflow-hidden">
-          <span
-            className={`roll-char-top ${
-              active ? "text-accent font-semibold" : "text-muted"
-            }`}
-            style={{ transitionDelay: `${i * 25}ms` }}
-          >
-            {ch === " " ? "\u00A0" : ch}
-          </span>
-          <span
-            className="roll-char-bottom"
-            style={{ transitionDelay: `${i * 25}ms` }}
-            aria-hidden="true"
-          >
-            {ch === " " ? "\u00A0" : ch}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export default function Navbar() {
-  const [active, setActive] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const ratiosRef = useRef({});
+  const buttonRef = useRef(null);
+  const reduce = useReducedMotion();
 
-  // Track scroll for glass intensity
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!mobileOpen) return undefined;
 
-  // Intersection observer for active link highlight
-  useEffect(() => {
-    const sections = links
-      .map((l) => document.getElementById(l.path))
-      .filter(Boolean);
-    if (!sections.length) return;
-
-    ratiosRef.current = Object.fromEntries(sections.map((s) => [s.id, 0]));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.target.id) {
-            ratiosRef.current[e.target.id] = e.isIntersecting
-              ? e.intersectionRatio
-              : 0;
-          }
-        });
-
-        let bestId = null;
-        let bestRatio = -1;
-        for (const [id, r] of Object.entries(ratiosRef.current)) {
-          if (r > bestRatio) {
-            bestRatio = r;
-            bestId = id;
-          }
-        }
-        if (bestId) setActive(bestId);
-      },
-      {
-        root: null,
-        threshold: [0, 0.25, 0.5, 0.75, 1],
-        rootMargin: "-40% 0px -40% 0px",
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        buttonRef.current?.focus();
       }
-    );
+    };
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, []);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
 
-  const handleClick = (e, path) => {
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  const onNav = (event, path) => {
+    setMobileOpen(false);
     const target = document.getElementById(path);
     if (!target) return;
-    e.preventDefault();
-    setMobileOpen(false);
-    if (window.lenis?.scrollTo) {
-      window.lenis.scrollTo(target, { offset: -64 });
+
+    event.preventDefault();
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (window.lenis?.scrollTo && !reduceMotion) {
+      window.lenis.scrollTo(target, { offset: -56 });
     } else {
-      const y = target.getBoundingClientRect().top + window.scrollY - 64;
-      window.scrollTo({ top: y, behavior: "smooth" });
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     }
-    history.replaceState(null, "", `/#${path}`);
+    window.history.replaceState(null, "", `/#${path}`);
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-base-bg/75 backdrop-blur-[20px] backdrop-saturate-[180%] border-b border-glass-border"
-          : "bg-transparent border-transparent"
-      }`}
-    >
-      <nav className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
-        {/* Logo */}
-        <Link href="/" className="relative z-10 group">
-          <span
-            className="flex items-center text-xl font-bold transition-all duration-300"
-            style={{
-              fontFamily: "var(--font-zodiak)",
-              color: "var(--color-highlight)",
-              letterSpacing: "0.04em",
-              fontWeight: 800,
-              textShadow: "0 0 0px transparent",
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.textShadow = "0 0 12px var(--color-accent-glow), 0 0 24px rgba(57,255,20,0.2)";
-              e.currentTarget.style.color = "var(--color-accent)";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.textShadow = "0 0 0px transparent";
-              e.currentTarget.style.color = "var(--color-highlight)";
-            }}
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
+        <nav
+          aria-label="Primary"
+          className="wrap flex h-14 items-center justify-between gap-6"
+        >
+          <Link
+            href="/"
+            className="font-serif text-[22px] italic leading-none tracking-[-0.01em]"
           >
-            Laksh
-            <span style={{ color: "var(--color-accent)" }}>.</span>
-          </span>
-        </Link>
+            Lakshya Sharma
+          </Link>
 
-        {/* Desktop Links */}
-        <ul className="hidden md:flex items-center gap-1">
-          {links.map(({ path, label }) => {
-            const isActive = active === path;
-            return (
-              <li key={path}>
+          <ul className="hidden items-center gap-8 md:flex">
+            {LINKS.map((link) => (
+              <li key={link.path}>
                 <Link
-                  href={`/#${path}`}
-                  onClick={(e) => handleClick(e, path)}
-                  className="nav-fill-target group relative px-4 py-2 font-mono text-[13px] font-medium tracking-wide uppercase transition-colors duration-200"
+                  href={`/#${link.path}`}
+                  onClick={(event) => onNav(event, link.path)}
+                  className="mono-label text-white transition-colors duration-500 hover:text-[#A3A3A3]"
                 >
-                  <RollingText text={label} active={isActive} />
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute bottom-0 left-2 right-2 h-px bg-accent"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 30,
-                      }}
-                    />
-                  )}
+                  <span className="mr-1.5 text-[#A3A3A3]">{link.index}</span>
+                  {link.label}
                 </Link>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
 
-        {/* Mobile Hamburger */}
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="relative z-10 flex md:hidden h-10 w-10 items-center justify-center rounded-lg bg-surface border border-glass-border transition-colors"
-          aria-label="Toggle menu"
-        >
-          <div className="flex flex-col gap-[5px]">
-            <span
-              className={`block h-px w-5 bg-primary transition-all duration-200 ${
-                mobileOpen ? "rotate-45 translate-y-[2px] translate-x-[2px]" : ""
-              }`}
-            />
-            <span
-              className={`block h-px w-5 bg-primary transition-all duration-200 ${
-                mobileOpen ? "opacity-0" : "opacity-100"
-              }`}
-            />
-            <span
-              className={`block h-px w-5 bg-primary transition-all duration-200 ${
-                mobileOpen ? "-rotate-45 -translate-y-[2px] translate-x-[2px]" : ""
-              }`}
-            />
-          </div>
-        </button>
-      </nav>
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="mono-label flex h-10 items-center px-1 md:hidden"
+          >
+            {mobileOpen ? "Close" : "Menu"}
+          </button>
+        </nav>
+      </header>
 
-      {/* Mobile Panel */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col items-center justify-center gap-8 md:hidden bg-base-bg/95 backdrop-blur-[30px] backdrop-saturate-[180%] border-t border-glass-border"
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={reduce ? false : { clipPath: "inset(0% 0% 100% 0%)" }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={
+              reduce ? { opacity: 1 } : { clipPath: "inset(0% 0% 100% 0%)" }
+            }
+            transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
+            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#0A0A0A] text-white md:hidden"
           >
-            {links.map(({ path, label }) => (
-              <Link
-                key={path}
-                href={`/#${path}`}
-                onClick={(e) => handleClick(e, path)}
-                className="group text-2xl font-mono font-medium tracking-wide uppercase transition-colors duration-200"
+            <div className="wrap flex h-14 shrink-0 items-center justify-between">
+              <span className="font-serif text-[22px] italic leading-none">
+                Lakshya Sharma
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="mono-label flex h-10 items-center px-1"
               >
-                <RollingText text={label} active={active === path} />
-              </Link>
-            ))}
+                Close
+              </button>
+            </div>
+
+            <nav aria-label="Mobile" className="wrap flex flex-1 items-center">
+              <ul className="w-full border-t border-[#262626]">
+                {LINKS.map((link) => (
+                  <li key={link.path} className="border-b border-[#262626]">
+                    <Link
+                      href={`/#${link.path}`}
+                      onClick={(event) => onNav(event, link.path)}
+                      className="flex items-baseline gap-4 py-4"
+                    >
+                      <span className="mono-label text-[#A3A3A3]">
+                        {link.index}
+                      </span>
+                      <span className="font-serif text-[clamp(2.5rem,10vw,4rem)] leading-[0.95]">
+                        {link.label}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="wrap flex shrink-0 flex-wrap gap-x-6 gap-y-2 pb-8">
+              <a
+                href={`mailto:${SITE.email}`}
+                className="mono-label text-[#A3A3A3] hover:text-white"
+              >
+                {SITE.email}
+              </a>
+              <a
+                href={SITE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-label text-[#A3A3A3] hover:text-white"
+              >
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

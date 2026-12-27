@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function TechstackPage() {
-  redirect("/#techstack");
+export default function RedirectPage() {
+  redirect("/#stack");
 }
