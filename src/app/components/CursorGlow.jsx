@@ -8,6 +8,8 @@ const noopSubscribe = () => () => {};
 // the direction of movement. It is rendered through a portal as a direct child
 // of <body>, so mix-blend-mode: difference blends against the page and is not
 // trapped inside a transformed or clipped ancestor.
+const BASE = 28 / 128;
+
 const MODES = {
   default: { grow: 1, label: "" },
   link: { grow: 1.8, label: "" },
@@ -111,7 +113,7 @@ function enable(blob, label) {
 
     blob.style.transform =
       `translate3d(${pos.x}px,${pos.y}px,0) translate(-50%,-50%) ` +
-      `rotate(${angle}rad) scale(${sx * grow},${sy * grow})`;
+      `rotate(${angle}rad) scale(${BASE * sx * grow},${BASE * sy * grow})`;
     label.style.transform = `translate3d(${pos.x}px,${pos.y}px,0) translate(-50%,-50%)`;
     raf = requestAnimationFrame(tick);
   };
