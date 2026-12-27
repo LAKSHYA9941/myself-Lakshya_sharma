@@ -298,15 +298,15 @@ html.js-ready .wipe-panel.is-settled {
   position: fixed;
   top: 0;
   left: 0;
-  width: 28px;
-  height: 28px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   background-color: #FFFFFF;
   mix-blend-mode: difference;
   z-index: 2147483647;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%) scale(0.21875);
   will-change: transform;
 }
 
@@ -334,14 +334,12 @@ html.js-ready .wipe-panel.is-settled {
 @media (pointer: fine) {
   html.has-gelly-cursor,
   html.has-gelly-cursor * {
-    cursor: none;
+    cursor: none !important;
   }
 
-  /* Keep the native cursor on inputs, iframes and selectable text. */
-  html.has-gelly-cursor :is(input, textarea, select, option, [contenteditable="true"], iframe),
-  html.has-gelly-cursor :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, code, figcaption, caption, td, th, dt, dd):not([data-cursor] *):not(.contact-giant),
-  html.has-gelly-cursor :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, code, figcaption, caption, td, th, dt, dd):not([data-cursor] *):not(.contact-giant) :is(span, em, strong, small, mark, abbr, time, sup, sub) {
-    cursor: auto;
+  /* Keep the native cursor only on form controls and embedded iframes. */
+  html.has-gelly-cursor :is(input, textarea, select, option, [contenteditable="true"], iframe) {
+    cursor: auto !important;
   }
 }
 
