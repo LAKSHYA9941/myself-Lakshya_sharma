@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 
 const EXAMPLES = [
   {
@@ -24,7 +24,7 @@ const fullText = (example) =>
   `> ${example.question}\n\n${example.sql}\n\n${example.rows}`;
 
 export default function HeroTerminal() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [index, setIndex] = useState(0);
   const [count, setCount] = useState(() => fullText(EXAMPLES[0]).length);
   const full = fullText(EXAMPLES[index]);

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { EASE } from "./Reveal";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 import HeroTerminal from "./HeroTerminal";
 import ProofStrip from "./ProofStrip";
 import { SITE } from "../data/site";
@@ -10,7 +11,7 @@ import { SITE } from "../data/site";
 const WORDS = ["create", "break", "fix", "build"];
 
 export default function LandingSection() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const wordRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [time, setTime] = useState("");
@@ -87,7 +88,7 @@ export default function LandingSection() {
               className="block"
               initial={reduce ? false : { y: "110%" }}
               animate={{ y: "0%" }}
-              transition={{ duration: 0.7, ease: EASE }}
+              transition={{ duration: reduce ? 0 : 0.7, ease: EASE }}
             >
               Lakshya
             </motion.span>
@@ -97,7 +98,7 @@ export default function LandingSection() {
               className="block italic"
               initial={reduce ? false : { y: "110%" }}
               animate={{ y: "0%" }}
-              transition={{ duration: 0.7, delay: reduce ? 0 : 0.08, ease: EASE }}
+              transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : 0.08, ease: EASE }}
             >
               Sharma
             </motion.span>
@@ -107,7 +108,7 @@ export default function LandingSection() {
         <motion.p
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: reduce ? 0 : 0.2, ease: EASE }}
+          transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : 0.2, ease: EASE }}
           className="mono-label mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-white"
         >
           <span>AI Full Stack Engineer</span>

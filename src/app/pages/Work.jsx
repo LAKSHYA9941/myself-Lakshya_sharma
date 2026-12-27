@@ -2,8 +2,9 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { EASE } from "../components/Reveal";
+import useReducedMotionSafe from "../components/useReducedMotionSafe";
 import { PROJECTS, MORE_PROJECTS } from "../data/projects";
 
 function Preview({ project }) {
@@ -40,7 +41,7 @@ function Preview({ project }) {
 }
 
 export default function Work() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [active, setActive] = useState(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const previewRef = useRef(null);

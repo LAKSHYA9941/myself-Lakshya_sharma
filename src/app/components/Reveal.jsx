@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 
 export const EASE = [0.16, 1, 0.3, 1];
 
@@ -62,7 +63,7 @@ export function MaskLines({
   lineClassName = "",
   delay = 0,
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [ref, inView] = useRevealInView(0.3);
 
   return (
@@ -74,7 +75,7 @@ export function MaskLines({
             initial={reduce ? false : { y: "110%" }}
             animate={{ y: inView || reduce ? "0%" : "110%" }}
             transition={{
-              duration: 0.7,
+              duration: reduce ? 0 : 0.7,
               delay: reduce ? 0 : delay + index * 0.08,
               ease: EASE,
             }}
@@ -88,7 +89,7 @@ export function MaskLines({
 }
 
 export function Reveal({ children, className = "", delay = 0 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [ref, inView] = useRevealInView(0.2);
 
   return (
@@ -101,7 +102,7 @@ export function Reveal({ children, className = "", delay = 0 }) {
           ? { opacity: 1, y: 0 }
           : { opacity: 0, y: 16 }
       }
-      transition={{ duration: 0.6, delay: reduce ? 0 : delay, ease: EASE }}
+      transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : delay, ease: EASE }}
     >
       {children}
     </motion.div>

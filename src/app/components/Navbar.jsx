@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { EASE } from "./Reveal";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 import { SITE } from "../data/site";
 
 const LINKS = [
@@ -15,7 +16,7 @@ const LINKS = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const buttonRef = useRef(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
