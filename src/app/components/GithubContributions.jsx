@@ -141,6 +141,7 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
           href={`https://github.com/${username}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="link"
           className="text-link mt-4"
         >
           GitHub <span aria-hidden="true">↗</span>
@@ -264,6 +265,7 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
           href={`https://github.com/${username}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="link"
           className="text-link"
         >
           GitHub <span aria-hidden="true">↗</span>

@@ -15,7 +15,7 @@ function DetailLink({ href, children, cursor }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      data-cursor={cursor}
+      data-cursor={cursor || "link"}
       className="text-link"
     >
       {children} <span aria-hidden="true">↗</span>
@@ -36,6 +36,7 @@ export default function CaseStudy({ project, next }) {
           <p className="mono-label text-[#A3A3A3]">
             <Link
               href="/#work"
+              data-cursor="link"
               className="underline decoration-[#262626] underline-offset-4 transition-colors duration-500 hover:decoration-white"
             >
               Work
@@ -247,6 +248,7 @@ export default function CaseStudy({ project, next }) {
             >
               <Link
                 href={`/work/${next.slug}`}
+                data-cursor="link"
                 className="group flex w-full flex-wrap items-baseline justify-between gap-4"
               >
                 <span className="mono-label text-tone">

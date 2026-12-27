@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import useReducedMotionSafe from "./useReducedMotionSafe";
 
 export const EASE = [0.16, 1, 0.3, 1];
 
-// Scroll-position based reveal. IntersectionObserver does not update while
-// Lenis scrolls the window, so this checks the element rect on scroll instead.
-export function useRevealInView(amount = 0.2) {
+// Scroll reveal state. Content is visible by default in CSS; the hidden start
+// state only exists under html.js-ready (see globals.css). This hook turns the
+// state on and can not get stuck:
+// - it checks the element rect on scroll, resize, load and font load;
+// - an IntersectionObserver covers scroll containers and programmatic jumps;
+// - an element already above the viewport is revealed at once;
+// - a timeout after mount catches anything the listeners missed.
+export function useRevealInView() {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
@@ -17,42 +20,65 @@ export function useRevealInView(amount = 0.2) {
     if (!el) return undefined;
 
     let raf = 0;
+    let done = false;
 
     const measure = () => {
       raf = 0;
+      if (done) return;
       const current = ref.current;
       if (!current) return;
       const rect = current.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight;
-      const visible = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
-      const span = Math.min(rect.height, vh);
-      if (span > 0 && visible / span >= amount) {
-        setInView(true);
-      } else if (rect.height > vh && visible >= vh * 0.04) {
+      // Reveal once the top enters the lower part of the viewport, or when the
+      // element is already above the viewport (fast scroll, restored scroll).
+      if (rect.top < vh * 0.92 || rect.bottom <= 0) {
+        done = true;
         setInView(true);
       }
     };
 
     const schedule = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(measure);
+      if (!raf && !done) raf = requestAnimationFrame(measure);
+    };
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setInView(true);
     };
 
     schedule();
+    const failsafe = window.setTimeout(measure, 1200);
+
+    let observer;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) finish();
+        },
+        { rootMargin: "0px 0px -6% 0px", threshold: 0 }
+      );
+      observer.observe(el);
+    }
+
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("load", schedule);
+    window.addEventListener("orientationchange", schedule);
     if (document.fonts?.ready) {
       document.fonts.ready.then(schedule).catch(() => {});
     }
 
     return () => {
+      observer?.disconnect();
+      window.clearTimeout(failsafe);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("load", schedule);
+      window.removeEventListener("orientationchange", schedule);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [amount, inView]);
+  }, [inView]);
 
   return [ref, inView];
 }
@@ -63,25 +89,18 @@ export function MaskLines({
   lineClassName = "",
   delay = 0,
 }) {
-  const reduce = useReducedMotionSafe();
-  const [ref, inView] = useRevealInView(0.3);
+  const [ref, inView] = useRevealInView();
 
   return (
     <span ref={ref} className={className}>
       {lines.map((line, index) => (
-        <span key={index} className="block overflow-hidden pb-[0.06em]">
-          <motion.span
-            className={`block ${lineClassName}`}
-            initial={reduce ? false : { y: "110%" }}
-            animate={{ y: inView || reduce ? "0%" : "110%" }}
-            transition={{
-              duration: reduce ? 0 : 0.7,
-              delay: reduce ? 0 : delay + index * 0.08,
-              ease: EASE,
-            }}
+        <span key={index} className="mask-line">
+          <span
+            className={`mask-line-inner ${inView ? "is-in" : ""} ${lineClassName}`}
+            style={{ transitionDelay: `${delay + index * 0.08}s` }}
           >
             {line}
-          </motion.span>
+          </span>
         </span>
       ))}
     </span>
@@ -89,22 +108,15 @@ export function MaskLines({
 }
 
 export function Reveal({ children, className = "", delay = 0 }) {
-  const reduce = useReducedMotionSafe();
-  const [ref, inView] = useRevealInView(0.2);
+  const [ref, inView] = useRevealInView();
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      animate={
-        inView || reduce
-          ? { opacity: 1, y: 0 }
-          : { opacity: 0, y: 16 }
-      }
-      transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : delay, ease: EASE }}
+      className={`reveal ${inView ? "is-in" : ""} ${className}`}
+      style={{ transitionDelay: `${delay}s` }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

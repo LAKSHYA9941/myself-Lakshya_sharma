@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import gsap from "gsap";
 
 // Solve cubic-bezier(0.16, 1, 0.3, 1) so Lenis uses the same curve as the UI.
 function sample(t, p1, p2) {
@@ -20,18 +21,24 @@ function journalEase(t) {
 
 export default function SmoothScrollProvider({ children }) {
   useEffect(() => {
+    const root = document.documentElement;
+
+    // The inline script in layout.js adds js-ready before first paint so the
+    // reveal start state does not flash. Here we confirm that React hydrated.
+    root.classList.add("js-ready", "js-live");
+
     let lenis = null;
-    let rafId = null;
+    let tick = null;
+    let disposed = false;
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion) return undefined;
-
     const initLenis = async () => {
       try {
         const mod = await import("@studio-freight/lenis");
+        if (disposed) return;
         const Lenis = mod.default || mod;
         lenis = new Lenis({
           duration: 0.7,
@@ -44,44 +51,34 @@ export default function SmoothScrollProvider({ children }) {
 
         window.lenis = lenis;
 
-        const raf = (time) => {
-          lenis.raf(time);
-          rafId = requestAnimationFrame(raf);
+        // Lenis and GSAP share one ticker, and lag smoothing is off so a
+        // stalled frame does not jump the scroll.
+        tick = (time) => {
+          lenis?.raf(time * 1000);
         };
-        rafId = requestAnimationFrame(raf);
-
-        const onVisibility = () => {
-          if (document.hidden) {
-            if (rafId) cancelAnimationFrame(rafId);
-            rafId = null;
-          } else {
-            rafId = requestAnimationFrame(raf);
-          }
-        };
-        document.addEventListener("visibilitychange", onVisibility, {
-          passive: true,
-        });
-
-        return () => {
-          document.removeEventListener("visibilitychange", onVisibility);
-        };
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
       } catch {
-        return undefined;
+        // Smooth scroll is optional. Native scroll still works.
       }
     };
 
-    const idleCallback =
-      window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
-    idleCallback(initLenis);
+    if (!prefersReducedMotion) {
+      const idleCallback =
+        window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
+      idleCallback(initLenis);
+    }
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      disposed = true;
+      if (tick) gsap.ticker.remove(tick);
       try {
         lenis?.destroy();
       } catch {
         // The instance may already be gone.
       }
       window.lenis = null;
+      root.classList.remove("js-live");
     };
   }, []);
 

@@ -1,282 +1,208 @@
 "use client";
-import { useEffect } from "react";
-import gsap from "gsap";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
-// Refined from the original CursorGlow. The trailing blob (quickTo 0.14s
-// power2.out) and the squash and stretch loop use the original constants.
-// Sizes now change with transform scale and the label fades with opacity.
+const noopSubscribe = () => () => {};
+
+// Jelly cursor. A soft blob that lags behind the pointer and stretches along
+// the direction of movement. It is rendered through a portal as a direct child
+// of <body>, so mix-blend-mode: difference blends against the page and is not
+// trapped inside a transformed or clipped ancestor.
 const MODES = {
-  default: { scale: 1, label: "" },
-  link: { scale: 1.6, label: "" },
-  view: { scale: 4.4, label: "VIEW" },
-  open: { scale: 4.4, label: "OPEN" },
-  drag: { scale: 4.4, label: "DRAG" },
-  dot: { scale: 0.5, label: "" },
+  default: { grow: 1, label: "" },
+  link: { grow: 1.8, label: "" },
+  view: { grow: 3.2, label: "VIEW" },
+  open: { grow: 3.2, label: "OPEN" },
+  none: { grow: 0, label: "" },
 };
 
+function enable(blob, label) {
+  const root = document.documentElement;
+  root.classList.add("has-gelly-cursor");
+
+  const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const target = { x: pos.x, y: pos.y };
+  let angle = 0;
+  let sx = 1;
+  let sy = 1;
+  let grow = 1;
+  let growT = 1;
+  let mode = "default";
+  let labelText = "";
+  let visible = false;
+  let raf = 0;
+
+  const setLabel = (text) => {
+    if (text === labelText) return;
+    labelText = text;
+    label.textContent = text;
+  };
+
+  const setMode = (next) => {
+    if (next === mode) return;
+    const config = MODES[next] || MODES.default;
+    mode = next;
+    growT = config.grow;
+    setLabel(config.label);
+    label.style.opacity = config.label && visible ? "1" : "0";
+  };
+
+  // Event delegation: read the nearest data-cursor value under the pointer.
+  const modeFor = (node) => {
+    if (!(node instanceof Element)) return "default";
+    const tagged = node.closest("[data-cursor]");
+    if (tagged) {
+      const value = tagged.getAttribute("data-cursor");
+      if (value === "none") return "none";
+      if (value && MODES[value]) return value;
+    }
+    if (node.closest("a, button, [role='button']")) return "link";
+    return "default";
+  };
+
+  const show = () => {
+    if (visible) return;
+    visible = true;
+    blob.style.opacity = "1";
+    if (labelText) label.style.opacity = "1";
+  };
+
+  const hide = () => {
+    visible = false;
+    blob.style.opacity = "0";
+    label.style.opacity = "0";
+  };
+
+  const onMove = (event) => {
+    if (event.pointerType === "touch") return;
+    target.x = event.clientX;
+    target.y = event.clientY;
+    if (!visible) {
+      // Start at the pointer on the first move.
+      pos.x = target.x;
+      pos.y = target.y;
+    }
+    show();
+    setMode(modeFor(event.target));
+  };
+
+  const onOver = (event) => {
+    setMode(modeFor(event.target));
+  };
+
+  const onOut = (event) => {
+    setMode(modeFor(event.relatedTarget));
+  };
+
+  const onWindowBlur = () => hide();
+
+  // One animation frame loop. Only transform is written to the DOM.
+  const tick = () => {
+    const dx = target.x - pos.x;
+    const dy = target.y - pos.y;
+    pos.x += dx * 0.18;
+    pos.y += dy * 0.18;
+    const speed = Math.hypot(dx, dy);
+    const stretch = Math.min(speed / 120, 0.7);
+    if (speed > 0.5) angle = Math.atan2(dy, dx);
+    sx += (1 + stretch - sx) * 0.2;
+    sy += (1 - stretch * 0.5 - sy) * 0.2;
+    grow += (growT - grow) * 0.2;
+
+    blob.style.transform =
+      `translate3d(${pos.x}px,${pos.y}px,0) translate(-50%,-50%) ` +
+      `rotate(${angle}rad) scale(${sx * grow},${sy * grow})`;
+    label.style.transform = `translate3d(${pos.x}px,${pos.y}px,0) translate(-50%,-50%)`;
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+
+  window.addEventListener("pointermove", onMove, { passive: true });
+  document.addEventListener("mouseover", onOver, { passive: true });
+  document.addEventListener("mouseout", onOut, { passive: true });
+  document.addEventListener("pointerleave", hide, { passive: true });
+  window.addEventListener("blur", onWindowBlur);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("pointermove", onMove);
+    document.removeEventListener("mouseover", onOver);
+    document.removeEventListener("mouseout", onOut);
+    document.removeEventListener("pointerleave", hide);
+    window.removeEventListener("blur", onWindowBlur);
+    root.classList.remove("has-gelly-cursor");
+    blob.style.opacity = "0";
+    blob.style.transform = "";
+    label.style.opacity = "0";
+    label.style.transform = "";
+    label.textContent = "";
+  };
+}
+
 export default function CursorGlow() {
+  // False on the server and during hydration, true after; avoids a portal
+  // mismatch without setting state in an effect.
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+  const blobRef = useRef(null);
+  const labelRef = useRef(null);
+
   useEffect(() => {
-    const finePointer = window.matchMedia(
-      "(hover: hover) and (pointer: fine)"
-    ).matches;
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    if (!mounted) return undefined;
+    const blob = blobRef.current;
+    const label = labelRef.current;
+    if (!blob || !label) return undefined;
 
-    // Touch devices and reduced motion keep the native cursor and mount nothing.
-    if (!finePointer || reduceMotion) return undefined;
+    const fine = window.matchMedia("(pointer: fine)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let cleanup = null;
 
-    // Clean up any stale cursor elements from prior mounts/HMR
-    document
-      .querySelectorAll(
-        ".gelly-cursor-wrapper, .gelly-cursor-tag, .gelly-cursor-text"
-      )
-      .forEach((el) => el.remove());
-
-    // 1. Inject cursor DOM nodes at root body
-    const wrapper = document.createElement("div");
-    wrapper.className = "gelly-cursor-wrapper";
-    wrapper.setAttribute("aria-hidden", "true");
-
-    const inner = document.createElement("div");
-    inner.className = "gelly-cursor-inner";
-
-    const blob = document.createElement("div");
-    blob.className = "gelly-cursor-blob";
-
-    inner.appendChild(blob);
-    wrapper.appendChild(inner);
-
-    // The label sits outside the blend group so its solid white plate keeps
-    // the word readable over any content under the inverted blob.
-    const tag = document.createElement("div");
-    tag.className = "gelly-cursor-tag";
-    tag.setAttribute("aria-hidden", "true");
-
-    const plate = document.createElement("span");
-    plate.className = "gelly-cursor-tag-plate";
-
-    tag.appendChild(plate);
-    document.body.appendChild(wrapper);
-    document.body.appendChild(tag);
-
-    const root = document.documentElement;
-    root.classList.add("has-gelly-cursor");
-
-    // Off-screen initial position
-    gsap.set(wrapper, { x: -100, y: -100, opacity: 0 });
-    gsap.set(tag, { x: -100, y: -100, opacity: 0 });
-
-    // 2. High-performance quickTo coordinate tracking
-    const xTo = gsap.quickTo(wrapper, "x", {
-      duration: 0.14,
-      ease: "power2.out",
-    });
-    const yTo = gsap.quickTo(wrapper, "y", {
-      duration: 0.14,
-      ease: "power2.out",
-    });
-    const tagXTo = gsap.quickTo(tag, "x", {
-      duration: 0.14,
-      ease: "power2.out",
-    });
-    const tagYTo = gsap.quickTo(tag, "y", {
-      duration: 0.14,
-      ease: "power2.out",
-    });
-
-    let mouseX = -100;
-    let mouseY = -100;
-    let prevX = -100;
-    let prevY = -100;
-    let lastEventX = -100;
-    let lastEventY = -100;
-    let isVisible = false;
-    let activeMode = "default";
-    let isResting = true;
-    let rafId = 0;
-
-    // 3. Monochrome context states. Only transform and opacity animate.
-    const applyMode = (nextMode) => {
-      if (nextMode === activeMode) return;
-      activeMode = nextMode;
-      const config = MODES[nextMode] || MODES.default;
-
-      wrapper.dataset.cursorMode = nextMode;
-      plate.textContent = config.label;
-
-      gsap.to(blob, {
-        scale: config.scale,
-        duration: 0.25,
-        ease: "power3.out",
-        overwrite: "auto",
-      });
-      gsap.to(tag, {
-        opacity: config.label ? 1 : 0,
-        duration: 0.2,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-    };
-
-    const modeFromTarget = (target) => {
-      if (!(target instanceof Element)) return "default";
-
-      const tagged = target.closest("[data-cursor]");
-      if (tagged) {
-        const value = tagged.getAttribute("data-cursor");
-        if (value && MODES[value]) return value;
-      }
-
-      if (target.closest("iframe")) return "dot";
-      if (target.closest('[draggable="true"]')) return "drag";
-      if (target.closest("a, button, [role='button'], .contact-giant")) {
-        return "link";
-      }
-      return "default";
-    };
-
-    // Chrome does not send pointer events from a cross-origin iframe to the
-    // page. Detect an entry into the frame from the last known move direction.
-    const isHeadingIntoIframe = (x, y, dx, dy) => {
-      const frames = document.querySelectorAll("iframe");
-      for (let i = 0; i < frames.length; i += 1) {
-        const rect = frames[i].getBoundingClientRect();
-        if (!rect.width || !rect.height) continue;
-        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-          return true;
-        }
-        const aheadX = x + dx * 2;
-        const aheadY = y + dy * 2;
-        if (
-          aheadX >= rect.left &&
-          aheadX <= rect.right &&
-          aheadY >= rect.top &&
-          aheadY <= rect.bottom
-        ) {
-          return true;
-        }
-      }
-      return false;
-    };
-
-    const handlePointerMove = (e) => {
-      if (e.pointerType === "touch") return;
-
-      const eventDx = e.clientX - lastEventX;
-      const eventDy = e.clientY - lastEventY;
-      lastEventX = e.clientX;
-      lastEventY = e.clientY;
-
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-
-      if (!isVisible) {
-        isVisible = true;
-        gsap.to(wrapper, { opacity: 1, duration: 0.2 });
-        if (MODES[activeMode]?.label) {
-          gsap.to(tag, { opacity: 1, duration: 0.2 });
-        }
-      }
-
-      xTo(mouseX);
-      yTo(mouseY);
-      tagXTo(mouseX);
-      tagYTo(mouseY);
-
-      const nextMode = isHeadingIntoIframe(mouseX, mouseY, eventDx, eventDy)
-        ? "dot"
-        : modeFromTarget(e.target);
-      applyMode(nextMode);
-    };
-
-    const handleMouseOver = (event) => {
-      const target = event.target;
-      if (target instanceof Element && target.tagName === "IFRAME") {
-        applyMode("dot");
+    const stop = () => {
+      if (cleanup) {
+        cleanup();
+        cleanup = null;
       }
     };
 
-    const handleMouseOut = (event) => {
-      const target = event.target;
-      if (target instanceof Element && target.tagName === "IFRAME") {
-        applyMode("default");
+    const sync = () => {
+      if (fine.matches && !reduce.matches) {
+        if (!cleanup) cleanup = enable(blob, label);
+      } else {
+        stop();
       }
     };
 
-    const handlePointerLeave = () => {
-      isVisible = false;
-      gsap.to(wrapper, { opacity: 0, duration: 0.2 });
-      gsap.to(tag, { opacity: 0, duration: 0.2 });
-    };
-
-    // 4. Smooth Gelly Velocity Stretch physics loop on requestAnimationFrame.
-    // Original constants: vel cap 0.45, scaleX 1 + vel * 0.6, scaleY 1 - vel * 0.25.
-    const updatePhysics = () => {
-      if (!isVisible) return;
-
-      const dx = mouseX - prevX;
-      const dy = mouseY - prevY;
-      const speed = Math.hypot(dx, dy);
-
-      if (speed > 0.1) {
-        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-        const vel = Math.min(speed * 0.03, 0.45);
-        const scaleX = 1 + vel * 0.6;
-        const scaleY = 1 - vel * 0.25;
-
-        gsap.to(inner, {
-          rotation: angle,
-          scaleX,
-          scaleY,
-          duration: 0.12,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-        isResting = false;
-      } else if (!isResting) {
-        gsap.to(inner, {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.2,
-          ease: "power3.out",
-          overwrite: "auto",
-        });
-        isResting = true;
-      }
-
-      prevX = mouseX;
-      prevY = mouseY;
-    };
-
-    const frame = () => {
-      updatePhysics();
-      rafId = requestAnimationFrame(frame);
-    };
-    rafId = requestAnimationFrame(frame);
-
-    window.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
-    });
-    document.addEventListener("pointerleave", handlePointerLeave, {
-      passive: true,
-    });
-    document.addEventListener("mouseover", handleMouseOver, true);
-    document.addEventListener("mouseout", handleMouseOut, true);
+    sync();
+    fine.addEventListener("change", sync);
+    reduce.addEventListener("change", sync);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("pointerleave", handlePointerLeave);
-      document.removeEventListener("mouseover", handleMouseOver, true);
-      document.removeEventListener("mouseout", handleMouseOut, true);
-      gsap.killTweensOf([wrapper, tag, inner, blob, plate]);
-      root.classList.remove("has-gelly-cursor");
-      wrapper.remove();
-      tag.remove();
+      stop();
+      fine.removeEventListener("change", sync);
+      reduce.removeEventListener("change", sync);
     };
-  }, []);
+  }, [mounted]);
 
-  return null;
+  if (!mounted) return null;
+
+  return createPortal(
+    <>
+      <div
+        ref={blobRef}
+        className="gelly-blob"
+        data-gelly-cursor
+        aria-hidden="true"
+      />
+      <div
+        ref={labelRef}
+        className="gelly-label"
+        data-gelly-cursor
+        aria-hidden="true"
+      />
+    </>,
+    document.body
+  );
 }

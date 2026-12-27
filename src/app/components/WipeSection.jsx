@@ -1,8 +1,11 @@
 "use client";
-import { motion } from "framer-motion";
-import { EASE, useRevealInView } from "./Reveal";
-import useReducedMotionSafe from "./useReducedMotionSafe";
+import { useEffect, useState } from "react";
+import { useRevealInView } from "./Reveal";
 
+// The panel is visible by default. Under html.js-ready it starts closed and
+// opens with a clip-path wipe when the section enters the viewport. Once the
+// wipe ends the clip-path is removed, so fixed children (the Work preview)
+// stay fixed to the viewport.
 export default function WipeSection({
   id,
   theme = "light",
@@ -11,10 +14,15 @@ export default function WipeSection({
   innerClassName = "",
   children,
 }) {
-  const reduce = useReducedMotionSafe();
-  const [ref, inView] = useRevealInView(0.08);
+  const [ref, inView] = useRevealInView();
+  const [settled, setSettled] = useState(false);
   const previousBackground = prev === "dark" ? "#0A0A0A" : "#FFFFFF";
-  const open = inView || reduce;
+
+  useEffect(() => {
+    if (!inView) return undefined;
+    const timer = window.setTimeout(() => setSettled(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [inView]);
 
   return (
     <section
@@ -23,17 +31,14 @@ export default function WipeSection({
       style={{ backgroundColor: previousBackground }}
       className={`relative ${className}`}
     >
-      <motion.div
+      <div
         ref={ref}
-        initial={reduce ? false : { clipPath: "inset(0% 0% 100% 0%)" }}
-        animate={{
-          clipPath: open ? "inset(0% 0% 0% 0%)" : "inset(0% 0% 100% 0%)",
-        }}
-        transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
-        className={`bg-bg text-fg ${innerClassName}`}
+        className={`wipe-panel bg-bg text-fg ${inView ? "is-in" : ""} ${
+          settled ? "is-settled" : ""
+        } ${innerClassName}`}
       >
         {children}
-      </motion.div>
+      </div>
     </section>
   );
 }
