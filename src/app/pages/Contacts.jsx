@@ -10,7 +10,7 @@ export default function Contacts() {
         id="contact-title"
         className="mt-4 font-serif text-[clamp(3.5rem,12vw,10rem)] leading-[0.9] tracking-[-0.03em]"
       >
-        <a href={`mailto:${SITE.email}`} className="contact-giant">
+        <a href={`mailto:${SITE.email}`} data-cursor="link" className="contact-giant">
           Let&apos;s talk.
           <span className="sr-only"> Email {SITE.email}</span>
         </a>
@@ -33,6 +33,7 @@ export default function Contacts() {
                 href={SITE.github}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="link"
                 className="text-link"
               >
                 GitHub <span aria-hidden="true">↗</span>
@@ -43,13 +44,14 @@ export default function Contacts() {
                 href={SITE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="link"
                 className="text-link"
               >
                 LinkedIn <span aria-hidden="true">↗</span>
               </a>
             </li>
             <li>
-              <a href={SITE.resume} download className="text-link">
+              <a href={SITE.resume} download data-cursor="link" className="text-link">
                 Resume <span aria-hidden="true">↓</span>
               </a>
             </li>
@@ -70,6 +72,7 @@ export default function Contacts() {
         <div className="col-span-12 flex flex-col gap-2 md:col-span-5 md:items-end">
           <a
             href={`mailto:${SITE.email}`}
+            data-cursor="link"
             className="mono-label text-tone transition-colors duration-500 hover:text-fg"
           >
             {SITE.email}

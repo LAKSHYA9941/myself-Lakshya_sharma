@@ -141,6 +141,7 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
           href={`https://github.com/${username}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="link"
           className="text-link mt-4"
         >
           GitHub <span aria-hidden="true">↗</span>
@@ -236,6 +237,10 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
         )}
       </div>
 
+      <p className="mono-label mt-2 text-tone md:hidden">
+        Scroll sideways for the full year →
+      </p>
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-4">
         <div className="mono-label flex items-center gap-2 text-tone">
           <span>Less</span>
@@ -260,6 +265,7 @@ export default function GithubContributions({ username = "LAKSHYA9941" }) {
           href={`https://github.com/${username}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="link"
           className="text-link"
         >
           GitHub <span aria-hidden="true">↗</span>

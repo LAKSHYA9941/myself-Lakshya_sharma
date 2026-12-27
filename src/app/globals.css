@@ -216,22 +216,6 @@
     transform: translateY(0);
   }
 
-  .dot-cursor {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 200;
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background: #FFFFFF;
-    mix-blend-mode: difference;
-    pointer-events: none;
-    opacity: 0;
-    will-change: transform;
-  }
-
   .contact-giant {
     display: inline-block;
     padding-inline: 0.04em;
@@ -248,15 +232,117 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dot-cursor {
-    display: block;
-  }
+/* Reveals. Content is visible by default. The hidden start state exists only
+   under html.js-ready, which JavaScript adds; a failed reveal leaves text
+   readable. */
+.reveal {
+  opacity: 1;
 }
 
-html.has-dot-cursor,
-html.has-dot-cursor * {
-  cursor: none !important;
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.mask-line-inner {
+  display: block;
+}
+
+.wipe-panel {
+  clip-path: inset(0 0 0 0);
+}
+
+html.js-ready .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 600ms var(--ease),
+    transform 600ms var(--ease);
+}
+
+html.js-ready .reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.js-ready .mask-line-inner {
+  transform: translateY(112%);
+  transition: transform 700ms var(--ease);
+}
+
+html.js-ready .mask-line-inner.is-in {
+  transform: translateY(0);
+}
+
+html.js-ready .wipe-panel {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 600ms var(--ease);
+}
+
+html.js-ready .wipe-panel.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Once the wipe has finished, drop clip-path so it no longer acts as a
+   containing block for fixed children such as the Work preview. */
+html.js-ready .wipe-panel.is-settled {
+  clip-path: none;
+}
+
+/* Jelly cursor. Rendered through a portal as a direct child of body, so the
+   difference blend applies in the root stacking context. Only transform is
+   animated, in one requestAnimationFrame loop. */
+.gelly-blob {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  mix-blend-mode: difference;
+  z-index: 2147483647;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform;
+}
+
+.gelly-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: difference;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform;
+  user-select: none;
+}
+
+@media (pointer: fine) {
+  html.has-gelly-cursor,
+  html.has-gelly-cursor * {
+    cursor: none;
+  }
+
+  /* Keep the native cursor on inputs, iframes and selectable text. */
+  html.has-gelly-cursor :is(input, textarea, select, option, [contenteditable="true"], iframe),
+  html.has-gelly-cursor :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, code, figcaption, caption, td, th, dt, dd):not([data-cursor] *):not(.contact-giant),
+  html.has-gelly-cursor :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, code, figcaption, caption, td, th, dt, dd):not([data-cursor] *):not(.contact-giant) :is(span, em, strong, small, mark, abbr, time, sup, sub) {
+    cursor: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,12 +355,24 @@ html.has-dot-cursor * {
     scroll-behavior: auto !important;
   }
 
-  .dot-cursor {
+  /* Everything shows at once, with no hidden start state. */
+  html.js-ready .reveal,
+  html.js-ready .mask-line-inner {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html.js-ready .wipe-panel {
+    clip-path: none !important;
+  }
+
+  .gelly-blob,
+  .gelly-label {
     display: none !important;
   }
 
-  html.has-dot-cursor,
-  html.has-dot-cursor * {
+  html.has-gelly-cursor,
+  html.has-gelly-cursor * {
     cursor: auto !important;
   }
 }

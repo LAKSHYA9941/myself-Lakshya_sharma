@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
-import { EASE } from "./Reveal";
+import { useRevealInView } from "./Reveal";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 import HeroTerminal from "./HeroTerminal";
 import ProofStrip from "./ProofStrip";
 import { SITE } from "../data/site";
@@ -10,8 +10,11 @@ import { SITE } from "../data/site";
 const WORDS = ["create", "break", "fix", "build"];
 
 export default function LandingSection() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
+  const [heroRef, heroIn] = useRevealInView();
   const wordRef = useRef(null);
+  const slotRef = useRef(null);
+  const measurerRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [time, setTime] = useState("");
 
@@ -32,11 +35,31 @@ export default function LandingSection() {
   useEffect(() => {
     if (reduce) return undefined;
     const el = wordRef.current;
-    if (!el) return undefined;
+    const slot = slotRef.current;
+    const measurer = measurerRef.current;
+    if (!el || !slot || !measurer) return undefined;
 
     let cancelled = false;
     let timer;
     let index = 0;
+
+    // Each word is measured in the same font, so the slot can be tweened to
+    // the exact width of the incoming word.
+    const widths = () =>
+      Array.from(measurer.children).map(
+        (node) => node.getBoundingClientRect().width
+      );
+
+    const setSlotWidth = () => {
+      const width = widths()[index];
+      if (width) gsap.set(slot, { width });
+    };
+
+    setSlotWidth();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(setSlotWidth).catch(() => {});
+    }
+    window.addEventListener("resize", setSlotWidth);
 
     const cycle = () => {
       if (cancelled) return;
@@ -51,6 +74,15 @@ export default function LandingSection() {
           setWordIndex(index);
           requestAnimationFrame(() => {
             if (cancelled) return;
+            const width = widths()[index];
+            if (width) {
+              gsap.to(slot, {
+                width,
+                duration: 0.35,
+                ease: "expo.out",
+                overwrite: "auto",
+              });
+            }
             gsap.fromTo(
               el,
               { y: "0.55em", opacity: 0 },
@@ -67,7 +99,8 @@ export default function LandingSection() {
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      gsap.killTweensOf(el);
+      window.removeEventListener("resize", setSlotWidth);
+      gsap.killTweensOf([el, slot]);
     };
   }, [reduce]);
 
@@ -79,36 +112,30 @@ export default function LandingSection() {
     >
       <div className="wrap pb-[clamp(3rem,6vw,5rem)] pt-[calc(3.5rem+clamp(2.5rem,6vw,5rem))]">
         <h1
+          ref={heroRef}
           id="hero-title"
           className="font-serif text-[clamp(4rem,14vw,13rem)] leading-[0.9] tracking-[-0.03em]"
         >
-          <span className="block overflow-hidden pb-[0.04em]">
-            <motion.span
-              className="block"
-              initial={reduce ? false : { y: "110%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.7, ease: EASE }}
-            >
+          <span className="mask-line">
+            <span className={`mask-line-inner ${heroIn ? "is-in" : ""}`}>
               Lakshya
-            </motion.span>
+            </span>
           </span>
-          <span className="block overflow-hidden pb-[0.06em] md:pl-[12%]">
-            <motion.span
-              className="block italic"
-              initial={reduce ? false : { y: "110%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.7, delay: reduce ? 0 : 0.08, ease: EASE }}
+          <span className="mask-line md:pl-[12%]">
+            <span
+              className={`mask-line-inner italic ${heroIn ? "is-in" : ""}`}
+              style={{ transitionDelay: "0.08s" }}
             >
               Sharma
-            </motion.span>
+            </span>
           </span>
         </h1>
 
-        <motion.p
-          initial={reduce ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: reduce ? 0 : 0.2, ease: EASE }}
-          className="mono-label mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-white"
+        <p
+          className={`reveal mono-label mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-white ${
+            heroIn ? "is-in" : ""
+          }`}
+          style={{ transitionDelay: "0.2s" }}
         >
           <span>AI Full Stack Engineer</span>
           <span aria-hidden="true" className="text-[#737373]">
@@ -121,7 +148,7 @@ export default function LandingSection() {
           <span className="num" suppressHydrationWarning>
             {time || "--:--:--"} IST
           </span>
-        </motion.p>
+        </p>
 
         <div className="mt-10 grid-12 gap-y-10 md:mt-14">
           <div className="order-2 col-span-12 lg:order-1 lg:col-span-7">
@@ -138,7 +165,12 @@ export default function LandingSection() {
 
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
               <li>
-                <a href={SITE.resume} download className="text-link">
+                <a
+                  href={SITE.resume}
+                  download
+                  data-cursor="link"
+                  className="text-link"
+                >
                   Resume <span aria-hidden="true">↓</span>
                 </a>
               </li>
@@ -147,6 +179,7 @@ export default function LandingSection() {
                   href={SITE.github}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="link"
                   className="text-link"
                 >
                   GitHub <span aria-hidden="true">↗</span>
@@ -157,13 +190,18 @@ export default function LandingSection() {
                   href={SITE.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="link"
                   className="text-link"
                 >
                   LinkedIn <span aria-hidden="true">↗</span>
                 </a>
               </li>
               <li>
-                <a href={`mailto:${SITE.email}`} className="text-link">
+                <a
+                  href={`mailto:${SITE.email}`}
+                  data-cursor="link"
+                  className="text-link"
+                >
                   Email <span aria-hidden="true">↗</span>
                 </a>
               </li>
@@ -172,14 +210,25 @@ export default function LandingSection() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-baseline justify-between gap-4 border-t border-[#262626] pt-5">
-          <p className="font-serif text-[clamp(1.25rem,2vw,1.75rem)] italic leading-none">
+          <p className="relative font-serif text-[clamp(1.25rem,2vw,1.75rem)] italic leading-none">
             I{" "}
-            <span className="inline-block min-w-[3.4em] text-center">
-              <span ref={wordRef} className="inline-block">
+            <span ref={slotRef} className="inline-block whitespace-nowrap">
+              <span ref={wordRef} className="inline-block whitespace-nowrap">
                 {reduce ? "build" : WORDS[wordIndex]}
               </span>
             </span>{" "}
             products that ship.
+            <span
+              ref={measurerRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap"
+            >
+              {WORDS.map((word) => (
+                <span key={word} className="inline-block whitespace-nowrap">
+                  {word}
+                </span>
+              ))}
+            </span>
           </p>
           <p className="mono-label text-[#A3A3A3]">Portfolio / 2026</p>
         </div>

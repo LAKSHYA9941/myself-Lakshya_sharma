@@ -6,7 +6,7 @@ const NODES = [
     w: 136,
     h: 76,
     title: "Schema",
-    lines: ["tables, columns, keys"],
+    lines: ["tables and columns"],
   },
   {
     x: 342,
@@ -101,13 +101,17 @@ function DiagramNode({ node }) {
 
 export default function ArchitectureDiagram() {
   return (
-    <div
-      tabIndex={0}
-      role="region"
-      aria-label="Architecture diagram. Scroll sideways on small screens."
-      className="mt-6 overflow-x-auto border border-rule bg-white p-4 md:p-6"
-    >
-      <div className="min-w-[780px]">
+    <div className="mt-6">
+      <p className="mono-label mb-2 text-tone md:hidden">
+        Scroll sideways to see the full diagram →
+      </p>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Architecture diagram. Scroll sideways on small screens."
+        className="overflow-x-auto border border-rule bg-white p-4 md:p-6"
+      >
+        <div className="min-w-[780px]">
         <svg
           viewBox="0 0 940 350"
           className="h-auto w-full"
@@ -194,6 +198,7 @@ export default function ArchitectureDiagram() {
             <DiagramNode key={node.title} node={node} />
           ))}
         </svg>
+        </div>
       </div>
     </div>
   );

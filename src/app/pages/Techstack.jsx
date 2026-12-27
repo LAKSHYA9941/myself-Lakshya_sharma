@@ -23,7 +23,7 @@ const categories = [
   {
     title: "Data and Cloud",
     items: [
-      "PostgreSQL", "MongoDB", "Redis", "SQL", "AWS S3", "GitHub Actions",
+      "PostgreSQL", "MongoDB", "Redis", "SQL", "AWS\u00a0S3", "GitHub Actions",
       "Vercel", "Render", "Git",
     ],
   },
@@ -40,7 +40,7 @@ export default function Techstack() {
           <span className="mono-label mr-4 align-middle text-tone">(03)</span>
           Stack
         </h2>
-        <p className="mono-label text-tone">Tools used in the projects above</p>
+        <p className="mono-label text-tone">Skills from the projects and resume</p>
       </div>
 
       <div className="mt-10 border-t border-rule md:mt-12">

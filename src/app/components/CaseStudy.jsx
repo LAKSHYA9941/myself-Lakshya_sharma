@@ -9,12 +9,13 @@ import ArchitectureDiagram from "./ArchitectureDiagram";
 const SECTION_TITLE =
   "font-serif text-[clamp(2rem,4vw,3.25rem)] leading-[0.95] tracking-[-0.02em]";
 
-function DetailLink({ href, children }) {
+function DetailLink({ href, children, cursor }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      data-cursor={cursor || "link"}
       className="text-link"
     >
       {children} <span aria-hidden="true">↗</span>
@@ -35,6 +36,7 @@ export default function CaseStudy({ project, next }) {
           <p className="mono-label text-[#A3A3A3]">
             <Link
               href="/#work"
+              data-cursor="link"
               className="underline decoration-[#262626] underline-offset-4 transition-colors duration-500 hover:decoration-white"
             >
               Work
@@ -58,7 +60,7 @@ export default function CaseStudy({ project, next }) {
             </span>
             <span className="ml-auto flex flex-wrap gap-x-6 gap-y-3">
               {project.live && (
-                <DetailLink href={project.live}>
+                <DetailLink href={project.live} cursor="open">
                   {project.liveLabel || "Live demo"}
                 </DetailLink>
               )}
@@ -89,7 +91,7 @@ export default function CaseStudy({ project, next }) {
 
           {project.placeholder && (
             <figure>
-              <div className="flex aspect-[16/10] flex-col items-center justify-center gap-3 border border-dashed border-[#737373] bg-white p-6 text-center">
+              <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 border border-dashed border-[#737373] bg-white p-6 py-12 text-center md:min-h-[340px]">
                 <span className="mono-label border border-[#0A0A0A] px-2 py-1 text-[#0A0A0A]">
                   Screenshot needed
                 </span>
@@ -114,9 +116,6 @@ export default function CaseStudy({ project, next }) {
               id="overview-title"
               className={`col-span-12 md:col-span-4 ${SECTION_TITLE}`}
             >
-              <span className="mono-label mr-3 align-middle text-[#525252]">
-                A
-              </span>
               Overview
             </h2>
             <ul className="col-span-12 md:col-span-8">
@@ -160,6 +159,22 @@ export default function CaseStudy({ project, next }) {
           {isTextToSql && (
             <>
               <section
+                aria-labelledby="architecture-title"
+                className="mt-16 border-t border-rule pt-8 md:mt-20"
+              >
+                <h2 id="architecture-title" className={SECTION_TITLE}>
+                  Architecture
+                </h2>
+                <p className="mt-3 max-w-[62ch] text-[17px] leading-[1.6] text-tone">
+                  The agent reads the schema, writes and validates SQL, runs it
+                  with a read-only role and explains the result. On an error it
+                  retries. If a provider fails, the router falls back to the
+                  next one.
+                </p>
+                <ArchitectureDiagram />
+              </section>
+
+              <section
                 aria-labelledby="eval-results-title"
                 className="mt-16 md:mt-20"
               >
@@ -172,18 +187,6 @@ export default function CaseStudy({ project, next }) {
                   Valid SQL stayed at 100% for both runs.
                 </p>
                 <EvalChart />
-              </section>
-
-              <section
-                aria-labelledby="improve-title"
-                className="mt-16 border-t border-rule pt-8 md:mt-20"
-              >
-                <h2 id="improve-title" className={SECTION_TITLE}>
-                  What I&apos;d improve next
-                </h2>
-                <p className="mt-4 max-w-[62ch] text-[17px] leading-[1.6] md:text-[18px]">
-                  {project.improve}
-                </p>
               </section>
 
               <section aria-labelledby="decisions-title" className="mt-16 md:mt-20">
@@ -210,17 +213,16 @@ export default function CaseStudy({ project, next }) {
                 </ol>
               </section>
 
-              <section aria-labelledby="architecture-title" className="mt-16 md:mt-20">
-                <h2 id="architecture-title" className={SECTION_TITLE}>
-                  Architecture
+              <section
+                aria-labelledby="improve-title"
+                className="mt-16 border-t border-rule pt-8 md:mt-20"
+              >
+                <h2 id="improve-title" className={SECTION_TITLE}>
+                  What I&apos;d improve next
                 </h2>
-                <p className="mt-3 max-w-[62ch] text-[17px] leading-[1.6] text-tone">
-                  The agent reads the schema, writes and validates SQL, runs it
-                  with a read-only role and explains the result. On an error it
-                  retries. If a provider fails, the router falls back to the
-                  next one.
+                <p className="mt-4 max-w-[62ch] text-[17px] leading-[1.6] md:text-[18px]">
+                  {project.improve}
                 </p>
-                <ArchitectureDiagram />
               </section>
             </>
           )}
@@ -246,6 +248,7 @@ export default function CaseStudy({ project, next }) {
             >
               <Link
                 href={`/work/${next.slug}`}
+                data-cursor="link"
                 className="group flex w-full flex-wrap items-baseline justify-between gap-4"
               >
                 <span className="mono-label text-tone">

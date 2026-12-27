@@ -7,7 +7,7 @@ import {
 import SmoothScrollProvider from "./components/SmoothScrollProvider";
 import Navbar from "./components/Navbar";
 import ScrollProgress from "./components/ScrollProgress";
-import CursorDot from "./components/CursorDot";
+import CursorGlow from "./components/CursorGlow";
 import ConsoleLine from "./components/ConsoleLine";
 import { SITE } from "./data/site";
 
@@ -111,9 +111,19 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${instrument.variable} ${interTight.variable} ${jetbrainsMono.variable}`}
     >
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            // Adds js-ready before first paint, so the hidden reveal start
+            // state never flashes. If React has not mounted after 6 seconds,
+            // the class is removed and all content stays visible.
+            __html:
+              "(function(){var r=document.documentElement;r.classList.add('js-ready');setTimeout(function(){if(!r.classList.contains('js-live'))r.classList.remove('js-ready')},6000)})();",
+          }}
+        />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
@@ -121,9 +131,9 @@ export default function RootLayout({ children }) {
           <ScrollProgress />
           <Navbar />
           {children}
-          <CursorDot />
         </SmoothScrollProvider>
         <ConsoleLine />
+        <CursorGlow />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}

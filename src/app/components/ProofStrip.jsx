@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
-import { EASE } from "./Reveal";
+import { useEffect, useState } from "react";
+import { animate } from "framer-motion";
+import { EASE, useRevealInView } from "./Reveal";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 
 const STATS = [
   { value: 77.5, decimals: 1, suffix: "%", label: "Eval accuracy" },
@@ -11,9 +12,8 @@ const STATS = [
 ];
 
 export default function ProofStrip() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const reduce = useReducedMotion();
+  const [ref, inView] = useRevealInView(0.3);
+  const reduce = useReducedMotionSafe();
   const [progress, setProgress] = useState(1);
 
   useEffect(() => {

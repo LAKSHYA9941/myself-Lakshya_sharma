@@ -88,14 +88,15 @@ Rules:
 - Section boundaries wipe with `clip-path: inset(0 0 100% 0)` to `inset(0 0 0 0)` when the section enters the viewport. The outer section keeps the previous theme colour, so the boundary is visible during the wipe.
 - The proof strip counts up once on scroll.
 - The work index preview follows the pointer with a `clip-path` reveal.
+- Reveals are visible by default in CSS. The hidden start state exists only under `html.js-ready`, which JavaScript adds (`js-ready` before first paint, `js-live` confirmed by React). A failed reveal leaves the text readable.
 - `prefers-reduced-motion: reduce`: no clip wipes, no transforms, no count-up, no typing loop, no word swap, no custom cursor. Static content shows at once. CSS also drops all transition and animation durations.
 
 ## Details
 
-- Cursor: 8px white dot with `mix-blend-mode: difference`. Fine pointers only. Hidden on touch. The default cursor is hidden only while the dot is active.
+- Cursor: white jelly blob (28px, `mix-blend-mode: difference`) that lags behind the pointer and stretches and squashes along movement. It mounts through a portal as a direct child of `<body>` so no ancestor stacking context breaks the blend. One `requestAnimationFrame` loop writes only `transform`. `data-cursor` values: `link` (grow 1.8), `view` and `open` (grow 3.2, mono label VIEW or OPEN), `none` (grow 0). The label is a second fixed element at the same position, not rotated, with the same blend. Fine pointers only. Hidden on touch and under reduced motion. Native cursor stays on inputs, iframes and selectable text.
 - Fixed grain layer: `body::after`, grayscale SVG noise data URI, `opacity: 0.04`, `pointer-events: none`. It never animates.
-- Scroll progress: 2px hairline at the top, white with `mix-blend-mode: difference`.
-- Header: fixed, white text with `mix-blend-mode: difference`, so it reads on both themes. Mobile menu opens a full-screen black panel. `aria-expanded`, `aria-controls`, Escape closes and returns focus.
+- Scroll progress: 1px hairline at the top, white with `mix-blend-mode: difference`.
+- Header: fixed, solid background that follows the section under the header line (black on dark, white on light, 1px bottom hairline, switched by an IntersectionObserver on `[data-theme]`). Hides on scroll down and shows on scroll up with the site easing. Mobile menu opens a full-screen black panel. `aria-expanded`, `aria-controls`, Escape closes and returns focus.
 - Selection: white on black in dark sections, black on white in light sections.
 - Skip link: "Skip to content", visible on focus.
 - Focus outline: 2px solid, offset 3px, theme colour.

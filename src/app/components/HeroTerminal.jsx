@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import useReducedMotionSafe from "./useReducedMotionSafe";
 
 const EXAMPLES = [
   {
@@ -24,7 +24,7 @@ const fullText = (example) =>
   `> ${example.question}\n\n${example.sql}\n\n${example.rows}`;
 
 export default function HeroTerminal() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [index, setIndex] = useState(0);
   const [count, setCount] = useState(() => fullText(EXAMPLES[0]).length);
   const full = fullText(EXAMPLES[index]);
@@ -48,7 +48,7 @@ export default function HeroTerminal() {
   return (
     <figure className="border border-[#262626] bg-[#141414]">
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#262626] px-4 py-2.5 md:px-6">
-        <span className="mono-label text-[#A3A3A3]">text_to_sql / session</span>
+        <span className="mono-label text-[#A3A3A3]">text_to_sql</span>
         <span className="mono-label text-[#A3A3A3]">Illustrative example</span>
       </figcaption>
 
